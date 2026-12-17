@@ -2,13 +2,13 @@ name: Look
 
 # Runs the real app in a simulator, plays a draft on it and keeps the pictures:
 #   gh workflow run look.yml -R Arrowhead29/draft-night --ref main
-#   gh run download <id> -R Arrowhead29/draft-night
+#   git fetch --depth 1 origin pictures && git show FETCH_HEAD --stat
 
 on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   look:
@@ -29,9 +29,10 @@ jobs:
           ls -d build/Build/Products/Debug-iphonesimulator/DraftNight.app
 
       - name: Play and photograph
+        timeout-minutes: 15
         run: |
           xcrun simctl list devices available | grep -E "iOS|iPhone|iPad"
-          for want in "iPhone Duo" "iPad Pro 11-inch" "iPhone 1"; do
+          for want in "iPhone Duo" "iPad Pro 11-inch"; do
             id=$(xcrun simctl list devices available | grep -F "$want" | tail -1 | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/')
             if [ -z "$id" ]; then
               type=$(xcrun simctl list devicetypes | grep -F "$want" | head -1 | sed 's/.*(\(com[^)]*\)).*/\1/')
@@ -48,9 +49,10 @@ jobs:
           done
           exit ${failed:-0}
 
-      - uses: actions/upload-artifact@v4
+      - name: Keep the pictures on the "pictures" branch
         if: always()
-        with:
-          name: look
-          path: look
-          retention-days: 7
+        run: |
+          cd look && git init -q -b pictures
+          git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "The app in a simulator, $GITHUB_SHA"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" pictures

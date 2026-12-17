@@ -13,12 +13,53 @@ Native Swift (SwiftUI, with UIKit where it's needed), iOS 17 and later, no third
   - `Haptics.swift`: `Haptics.shared.play(.click)`.
   - `Duo.swift`: `DuoPanes` for two panes either side of the fold, and `.onDuoHinge`.
   - `TVDisplay.swift`: `TVDisplay.shared.show { … }` puts any view on a connected TV.
-- `DraftNight/Views/`: screens. `HomeView` starts as a placeholder to replace.
+- `DraftNight/Game/`: the draft.
+  - `rules.js.txt` is every rule of the game, in plain JavaScript with no idea about screens or networks. The app runs it with JavaScriptCore and `Tools/` runs it with Node, so whole games can be tested without a Mac. It's `.txt` because Xcode may leave `.js` files out of the app.
+  - `topics.json`: 25 ready-made topics with 40 suggestions each, best first. Auto-picks take the best one left.
+  - `Rules.swift` runs the rules, `WebServer.swift` is the Wi-Fi server, and `GameHost.swift` ties the two together. None of them know about the app, so `Tools/hosttest` can run them on a Mac.
+  - `Show.swift` adds everything else: the TV, sound, QR code, saving. `Pages.swift` hosts the two web pages the app shows itself.
+- `DraftNight/Web/`: `tv.html` is the broadcast and `phone.html` is what everyone plays on, the host included. Each is one file with no libraries.
+- `DraftNight/Audio/`: the sounds, and `Booth.swift`, which plays them and the announcer.
+- `DraftNight/Views/`: `RoomView` is the native setup screen, `DraftRoomView` the draft with the host's controls.
 - `Config/Info.plist`: only what the build settings can't hold.
 
 The Xcode project picks up new files in `DraftNight/` by itself, so never edit the project file to add one.
 
 An app that talks to other devices on the Wi-Fi needs `NSLocalNetworkUsageDescription` in `Config/Info.plist`, plus `NSBonjourServices` for anything it finds by Bonjour. An app that uses the camera, microphone or similar needs that permission's text too, or iOS closes it.
+
+## What Kyle wants it to be
+
+- **A simple draft-anything game.** He looked at betting (House Odds), trash talk, mascots and written jokes, and turned all of them down. Don't bring them back. The fun comes from what people draft.
+- **Everyone drafts solo.** Teams can share a phone if they like.
+- **The TV should look like a real, premium sports broadcast.** He does sports graphics, so the look matters most. He picked the Prime time look: the team on the clock takes over the whole screen with its color, with huge condensed type, petrol blue and a little gold.
+- 2 to 8 people, 10 to 15 minutes. No servers, accounts, installs for friends, or running costs.
+
+## How the draft works
+
+- `lobby` → `order` → (`clock` → `reveal`) for every pick, with a `round` board between rounds → `vote` → `champ`. The times are at the top of `rules.js.txt`.
+- **Picks** are typed, or tapped from your list or the best available. The same words again are blocked (`alike` ignores case, plurals, accents, "the"). Close ones, like a typo or one inside the other, ask first. Numbers have to match, so Toy Story 2 and Toy Story 3 are different.
+- **When the clock runs out:** whatever's half typed, then the top of your list, then the best available, and otherwise no pick, which can be made up any time before the vote ends.
+- **Grades** are the room's average, A to F. Everyone giving an A makes it an A+. The vote decides the champion, and draft grade breaks ties. Two people skip the vote.
+- **Joining:** each phone makes up a secret key and keeps it. Someone who loses theirs taps their name to take their seat back, but only once their old page is gone.
+- Every screen gets its whole view again after each change (`Draft.view`), so there's nothing to keep in step. Never put another person's list or key in a view.
+
+## Things that bite
+
+- **The iPhone plays every sound.** A web page nobody has touched stays silent on a real iPhone, so `tv.html` must never make any. The rules send events and `Booth.swift` plays them. Screen Mirroring carries them to the TV.
+- **The server uses plain sockets on purpose.** iOS asks for local network permission when an app reaches out, not when phones connect to it, so nobody sees a prompt. iOS also breaks the socket while the app is asleep, so `Show.open()` starts it again on the same port.
+- **Friends' phones would dim.** Keeping a screen on needs https, which a phone on Wi-Fi can't offer. `stayAwake()` plays a tiny video with a silent sound track instead. It may pause music on that phone. Don't mute it or mark it as looping, or it stops working.
+- **Lists in `phone.html` redraw only when they change** (`draw`). Rebuilding a button under someone's finger loses the tap.
+- There's one pick box, and it moves between the room and the draft, so half-typed text and the keyboard survive a new turn.
+- Wi-Fi that keeps devices apart (hotels, some guest networks) can't work. The iPhone's own hotspot can.
+- Colors live in `PAINT` in the rules, and again in `ColorRow` in `RoomView.swift`.
+
+## Trying it
+
+- `node Tools/dev.mjs` runs it on a computer: phones at `localhost:8080`, TV at `/tv`.
+- `python3 Tools/play.py 5 3` plays a whole draft with real browsers: someone reloads, sleeps through a turn, comes back in a new browser and tries a pick that's taken. Add `--shots folder` for pictures and `--wide` for an open Duo.
+- Every push plays 3, 5 and 8 person drafts in WebKit against the app's real server, on a Mac runner.
+- `gh workflow run look.yml -R Arrowhead29/draft-night --ref main` plays a draft on the real app in a Duo and an iPad simulator, and replaces the pictures on the `pictures` branch.
+- `python3 Tools/sounds.py` makes the sounds. `Booth` plays whatever `.m4a` has the same name.
 
 ## Building and shipping
 
@@ -31,7 +72,7 @@ There's no Mac. Everything compiles on GitHub's `xcode-27` runners.
   gh workflow run ship.yml -R Arrowhead29/app-starter --ref main -f repo=draft-night
   ```
 
-- The first Ship for a new app registers `app.draft-night.ios` and stops, because only Kyle can make the app's record in App Store Connect. The run's summary has the steps. After that, every run ships.
+- The first Ship for a new app registers `app.draft-night.ios` and stops, because only Kyle can make the app's record in App Store Connect. That's done: it's called **Draft Night Live** there, and Draft Night under the icon. Every run ships.
 - The repo has to stay public: the `xcode-27` runners are free for public repos, and Ship can't read a private one.
 
 ## Working with Kyle

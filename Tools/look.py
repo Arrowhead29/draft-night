@@ -8,16 +8,16 @@ SIM, OUT = sys.argv[1], sys.argv[2]; URL = "http://127.0.0.1:8080"; n = 0
 def post(path, body): return json.loads(urllib.request.urlopen(urllib.request.Request(URL + path, json.dumps(body).encode()), timeout=10).read())
 def host(**m): return post("/host", m)
 def state(): return json.loads(urllib.request.urlopen(URL + "/state", timeout=10).read())
-def do(name, **m): return post("/do", {"key": name.ljust(20, "x"), "msg": m})
+def do(friend, **m): return post("/do", {"key": friend.ljust(20, "x"), "msg": m})
+lit = None
 def shot(name):
-    """The Duo has two screens, so this tries each one and keeps whatever is lit."""
-    global n; n += 1; kept = 0
-    for display in ["", "internal", "external", "1", "2", "3"]:
-        file = f"{OUT}/{n:02d}-{name}{'-' + display if display else ''}.png"
-        r = subprocess.run(["xcrun", "simctl", "io", SIM, "screenshot"] + ([f"--display={display}"] if display else []) + [file], capture_output=True, text=True)
-        if r.returncode == 0: kept += 1; break
-        if n == 1: print(display or "default", r.stderr.strip()[:300])
-    if not kept and n == 1: print(subprocess.run(["xcrun", "simctl", "io", SIM, "enumerate"], capture_output=True, text=True).stdout[:3500])
+    """The Duo has two screens, and only one is lit."""
+    global n, lit; n += 1; file = f"{OUT}/{n:02d}-{name}.png"
+    for display in [lit] if lit is not None else ["", "1", "2", "3", "internal", "external"]:
+        try: r = subprocess.run(["xcrun", "simctl", "io", SIM, "screenshot"] + ([f"--display={display}"] if display else []) + [file], capture_output=True, text=True, timeout=30)
+        except subprocess.TimeoutExpired: continue
+        if r.returncode == 0: lit = display; print("took", file, "display", display or "default", flush=True); return
+    print("no picture of", name, flush=True)
 def line(name):
     r = urllib.request.urlopen(URL + "/events?key=" + name.ljust(20, "x"), timeout=600)
     while r.read(256): pass
@@ -36,7 +36,7 @@ for f in friends: assert do(f, t="join", name=f)["ok"]; threading.Thread(target=
 host(t="setup", topic="Best snacks", clock=15, rounds=2); time.sleep(1.5); shot("room-full")
 me = next(p for p in state()["players"] if p.get("host")); print("This phone is", me["name"]); assert len(state()["players"]) == 4
 assert host(t="start")["ok"]; time.sleep(2.5); shot("order")
-s = state(); who = {p["id"]: p["name"] for p in s["players"]}; taken = iter(["Popcorn", "Oreos", "Takis", "Pretzels", "Goldfish", "Cashews", "Hummus", "Pistachios"]); seen = set()
+s = state(); who = {p["id"]: p["name"] for p in s["players"]}; began = time.time(); taken = iter(["Popcorn", "Oreos", "Takis", "Pretzels", "Goldfish", "Cashews", "Hummus", "Pistachios"]); seen = set()
 while True:
     s = state()
     if s["phase"] == "vote": break
@@ -50,7 +50,7 @@ while True:
     if up != me["name"] and "grade" not in seen: shot("grade"); seen.add("grade")
     for f in friends:
         if f != up: do(f, t="grade", i=i, g=3)
-    until(lambda: state()["phase"] != "reveal", "the next pick", 15)
+    until(lambda: state()["phase"] != "reveal", "the next pick", 15); assert len(seen) < 99 and time.time() - began < 300
 time.sleep(1.5); shot("vote")
 for f in friends: do(f, t="vote", id=me["id"] if f != "Jess" else next(k for k, v in who.items() if v == "Dana"))
 host(t="skip"); time.sleep(2.5); shot("champion"); host(t="again"); time.sleep(1.5); shot("room-again")
