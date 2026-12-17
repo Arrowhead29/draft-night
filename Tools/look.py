@@ -10,7 +10,14 @@ def host(**m): return post("/host", m)
 def state(): return json.loads(urllib.request.urlopen(URL + "/state", timeout=10).read())
 def do(name, **m): return post("/do", {"key": name.ljust(20, "x"), "msg": m})
 def shot(name):
-    global n; n += 1; subprocess.run(["xcrun", "simctl", "io", SIM, "screenshot", f"{OUT}/{n:02d}-{name}.png"], check=True, stderr=subprocess.DEVNULL)
+    """The Duo has two screens, so this tries each one and keeps whatever is lit."""
+    global n; n += 1; kept = 0
+    for display in ["", "internal", "external", "1", "2", "3"]:
+        file = f"{OUT}/{n:02d}-{name}{'-' + display if display else ''}.png"
+        r = subprocess.run(["xcrun", "simctl", "io", SIM, "screenshot"] + ([f"--display={display}"] if display else []) + [file], capture_output=True, text=True)
+        if r.returncode == 0: kept += 1; break
+        if n == 1: print(display or "default", r.stderr.strip()[:300])
+    if not kept and n == 1: print(subprocess.run(["xcrun", "simctl", "io", SIM, "enumerate"], capture_output=True, text=True).stdout[:3500])
 def line(name):
     r = urllib.request.urlopen(URL + "/events?key=" + name.ljust(20, "x"), timeout=600)
     while r.read(256): pass

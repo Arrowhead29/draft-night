@@ -25,17 +25,19 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild build -project DraftNight.xcodeproj -scheme DraftNight -configuration Debug \
-            -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO 2>&1 | grep -E "error:|warning: .*DraftNight/|BUILD" || true
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO 2>&1 | grep -E "error:|warning: .*DraftNight/|BUILD" | sort -u || true
           ls -d build/Build/Products/Debug-iphonesimulator/DraftNight.app
 
       - name: Play and photograph
         run: |
-          xcrun simctl list devicetypes | grep -E "iPhone|iPad Pro" | tail -20
-          for want in "iPhone Duo" "iPad Pro 11-inch"; do
-            type=$(xcrun simctl list devicetypes | grep -F "$want" | tail -1 | sed 's/.*(\(com[^)]*\)).*/\1/')
-            [ -n "$type" ] || type=$(xcrun simctl list devicetypes | grep iPhone | tail -1 | sed 's/.*(\(com[^)]*\)).*/\1/')
-            runtime=$(xcrun simctl list runtimes | grep iOS | tail -1 | awk '{print $NF}')
-            id=$(xcrun simctl create "Look" "$type" "$runtime"); echo "$want: $type on $runtime"
+          xcrun simctl list devices available | grep -E "iOS|iPhone|iPad"
+          for want in "iPhone Duo" "iPad Pro 11-inch" "iPhone 1"; do
+            id=$(xcrun simctl list devices available | grep -F "$want" | tail -1 | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/')
+            if [ -z "$id" ]; then
+              type=$(xcrun simctl list devicetypes | grep -F "$want" | head -1 | sed 's/.*(\(com[^)]*\)).*/\1/')
+              id=$(xcrun simctl create Look "$type" "$(xcrun simctl list runtimes | grep iOS | tail -1 | awk '{print $NF}')") || continue
+            fi
+            echo "== $want: $id"
             xcrun simctl boot "$id"; xcrun simctl bootstatus "$id" -b > /dev/null
             xcrun simctl install "$id" build/Build/Products/Debug-iphonesimulator/DraftNight.app
             xcrun simctl spawn "$id" defaults write app.draft-night.ios name Kyle
