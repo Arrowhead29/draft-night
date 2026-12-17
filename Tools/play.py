@@ -6,7 +6,7 @@
 Without --url it starts Tools/dev.mjs itself. Along the way one phone reloads, one sleeps through
 its turn, one comes back in a new browser, and someone tries a pick that's taken.
 """
-import argparse, json, os, random, subprocess, sys, time, urllib.request
+import argparse, atexit, json, os, random, subprocess, sys, time, urllib.request
 from playwright.sync_api import sync_playwright
 
 ap = argparse.ArgumentParser(); ap.add_argument("players", nargs="?", type=int, default=5); ap.add_argument("rounds", nargs="?", type=int, default=3)
@@ -14,7 +14,7 @@ ap.add_argument("--url"); ap.add_argument("--webkit", action="store_true"); ap.a
 a = ap.parse_args(); random.seed(a.seed); srv = None
 if not a.url:
     port = str(8100 + os.getpid() % 800); a.url = f"http://127.0.0.1:{port}"
-    srv = subprocess.Popen(["node", os.path.join(os.path.dirname(__file__), "dev.mjs")], env={**os.environ, "PORT": port}, stdout=subprocess.DEVNULL); time.sleep(1)
+    srv = subprocess.Popen(["node", os.path.join(os.path.dirname(__file__), "dev.mjs")], env={**os.environ, "PORT": port}, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); atexit.register(srv.kill); time.sleep(1)
 def get(p): return json.loads(urllib.request.urlopen(a.url + p, timeout=10).read())
 def host(**m): return json.loads(urllib.request.urlopen(urllib.request.Request(a.url + "/host", json.dumps(m).encode()), timeout=10).read())
 def until(f, why, t=25):
@@ -42,7 +42,7 @@ with sync_playwright() as p:
         if i == 0: pg.wait_for_selector("#jform"); shot(pg, "01-join")
         if i == 1: pg.fill("#name", NAMES[0]); pg.click("#jform .go"); pg.wait_for_selector("#jnote:not([hidden])")  # same name twice
         pg.fill("#name", name); pg.click("#jform .go"); pg.wait_for_selector("#room:not([hidden])")
-    k = ph[NAMES[0]]; k.click("#swatches button:not([disabled]):not(.on)"); shot(k, "02-room")
+    k = ph[NAMES[0]]; k.click("#swatches button:not([disabled]):not(.on)") if a.players < 8 else None; shot(k, "02-room")
     host(t="setup", topic="Best snacks", rounds=a.rounds, clock=15)
     k.wait_for_selector("#early:not([hidden]) #pick"); k.fill("#pick", "Fig Newtons"); k.click("#send"); k.fill("#pick", "Banana"); k.click("#send"); k.wait_for_selector(".it >> nth=1"); shot(k, "03-head-start")
     assert host(t="start")["ok"]
@@ -95,4 +95,3 @@ with sync_playwright() as p:
     host(t="again"); k.wait_for_selector("#room:not([hidden])"); assert len(get("/state")["players"]) == N
     assert not errors, errors
     print(f"{N} players, {a.rounds} rounds{' in WebKit' if a.webkit else ''}: fine. Winner: {[who[w] for w in s['winners']]}"); b.close()
-if srv: srv.kill()
