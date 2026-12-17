@@ -1,0 +1,9 @@
+xcuserdata/
+DerivedData/
+*.xcuserstate
+.DS_Store
+__pycache__/
+build/
+*.p8
+*.pem
+*_signing_key
