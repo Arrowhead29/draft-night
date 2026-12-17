@@ -37,7 +37,8 @@ final class Pages: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
             config.userContentController.addUserScript(WKUserScript(
                 source: "window.KEY = '\(phoneKey)'; window.HOST = true", injectionTime: .atDocumentStart, forMainFrameOnly: true))
         }
-        let view = WKWebView(frame: .zero, configuration: config)
+        // A real size from the start, so a page that's warming up has its layout ready.
+        let view = WKWebView(frame: CGRect(x: 0, y: 0, width: 420, height: 720), configuration: config)
         view.navigationDelegate = self
         view.isOpaque = false
         view.backgroundColor = .clear

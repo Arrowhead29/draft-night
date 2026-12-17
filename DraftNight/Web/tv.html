@@ -242,9 +242,10 @@ const HOUSE = { paint: ['#0B2F3B', '#051A21', '86,178,204', '#fff'] };
 const paint = p => { const c = (p || HOUSE).paint; return `--c:${c[0]};--d:${c[1]};--l:${c[2]};--i:${c[3]};`; };
 const minus = g => g ? g.replace('-', '\u2212') : '';
 
-/// The largest size, up to `max`, at which an element's text fits in w by hh.
+/// The largest size, up to `max`, at which an element's text fits in w by hh. Whole sizes only: halving between
+/// fractions can stop getting closer, which loops forever and freezes the TV.
 function fit(e, w, hh, max, min = 18) {
-  let lo = min, hi = max;
+  let lo = Math.floor(min), hi = Math.max(lo, Math.floor(max));
   e.style.maxWidth = w + 'px';
   const ok = s => { e.style.fontSize = s + 'px'; return e.scrollWidth <= w + 1 && e.offsetWidth <= w + 1 && e.offsetHeight <= hh + 1; };
   if (ok(hi)) return hi;
@@ -504,8 +505,14 @@ const SCENES = {
         for (const x of t.querySelectorAll('th .big')) fit(x, 1736 / n - (n < 7 ? 46 + Math.min(hd * .92, 1736 / n * .3) : 30), hd * .9, hd * .7, 18);
         const most = Math.min(n < 5 ? 62 : 46, hh * .42); let s = most; const cells = [...t.querySelectorAll('.x')], bad = () => cells.some(x => x.scrollWidth > x.clientWidth + 1 || x.offsetHeight > hh * .86);
         do { for (const x of cells) x.style.fontSize = s + 'px'; s -= 1; } while (s > 17 && bad());
-        // On a packed board the longest pick sets the size, so let short ones grow a little.
-        for (const x of cells) for (let z = s + 2; z <= Math.min(most, (s + 1) * 1.45); z++) { x.style.fontSize = z + 'px'; if (x.scrollWidth > x.clientWidth + 1 || x.offsetHeight > hh * .8) { x.style.fontSize = z - 1 + 'px'; break; } }
+        // On a packed board the longest pick sets the size, so let short ones grow a little. A pick with a long
+        // word shrinks by itself instead, and only breaks the word when nothing else fits.
+        const wide = x => x.scrollWidth > x.clientWidth + 1 || x.offsetHeight > hh * .86;
+        for (const x of cells) {
+          x.style.overflowWrap = 'normal'; let z = Math.floor(Math.min(most, (s + 1) * 1.45));
+          for (; z >= 20; z--) { x.style.fontSize = z + 'px'; if (!wide(x)) break; }
+          if (z < 20) { x.style.overflowWrap = ''; x.style.fontSize = s + 1 + 'px'; }
+        }
       },
       update() {
         if (mode === 'vote') right.replaceChildren(h('div.row', { style: 'gap:12px;justify-content:flex-end' }, S.players.map(p => h('div', { style: S.votedBy.includes(p.id) ? '' : 'opacity:.22;filter:grayscale(1)' }, crest(p, Math.min(92, 560 / S.players.length - 12))))), h('div', { style: 'margin-top:12px;font-weight:700' }, `${S.voted} of ${S.players.length} votes are in`));

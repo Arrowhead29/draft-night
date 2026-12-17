@@ -65,14 +65,16 @@ jobs:
   tv:
     name: TV
     runs-on: xcode-27
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v5
 
       - name: Film the broadcast in WebKit, the engine the app shows it with
         run: |
-          python3 -m venv venv && venv/bin/pip install -q playwright && venv/bin/playwright install webkit
+          python3 -m venv venv && venv/bin/pip install -q playwright segno && venv/bin/playwright install webkit
+          export PATH="$PWD/venv/bin:$PATH"
           venv/bin/python Tools/film.py "Kyle,Jess,Marcus,Dana,Theo" "Best snacks" 4 look --webkit
+          venv/bin/python Tools/film.py "Kyle,Bartholomew,Marcus,Dana,Theo,Alexandria,Christopher,Jo" "Best snacks" 5 look/eight --webkit
 
       - name: Keep the pictures on a branch
         if: always()

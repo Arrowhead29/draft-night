@@ -40,7 +40,7 @@ friends = ["Jess", "Marcus", "Dana"]
 for f in friends: assert do(f, t="join", name=f)["ok"]; threading.Thread(target=line, args=(f,), daemon=True).start()
 host(t="setup", topic="Best snacks", clock=15, rounds=2); time.sleep(1.5); shot("room-full")
 me = next(p for p in state()["players"] if p.get("host")); print("This phone is", me["name"]); assert len(state()["players"]) == 4
-assert host(t="start")["ok"]; time.sleep(2.5); shot("order")
+assert host(t="start")["ok"]; time.sleep(1); shot("start"); time.sleep(2); shot("order")
 s = state(); who = {p["id"]: p["name"] for p in s["players"]}; began = time.time(); taken = iter(["Popcorn", "Oreos", "Takis", "Pretzels", "Goldfish", "Cashews", "Hummus", "Pistachios"]); seen = set()
 while True:
     s = state()
@@ -58,4 +58,4 @@ while True:
     until(lambda: state()["phase"] != "reveal", "the next pick", 15); assert len(seen) < 99 and time.time() - began < 300
 time.sleep(1.5); shot("vote")
 for f in friends: do(f, t="vote", id=me["id"] if f != "Jess" else next(k for k, v in who.items() if v == "Dana"))
-host(t="skip"); time.sleep(2.5); shot("champion"); host(t="again"); time.sleep(1.5); shot("room-again")
+host(t="skip"); time.sleep(2); shot("counting"); time.sleep(7); shot("champion"); host(t="again"); time.sleep(1.5); shot("room-again")

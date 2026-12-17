@@ -15,11 +15,10 @@ struct DraftRoomView: View {
                 // The page handles the keyboard and the home bar itself.
                 .ignoresSafeArea(.keyboard)
                 .ignoresSafeArea(.container, edges: .bottom)
-                .background(StudioBackdrop())
+                .background(StudioBackdrop(drifts: false))
                 .navigationTitle(draft.topic)
                 .navigationBarTitleDisplayMode(.inline)
-                .toolbarBackground(Color.studio, for: .navigationBar)
-                .toolbarBackground(.visible, for: .navigationBar)
+                .toolbarBackground(.hidden, for: .navigationBar)
                 .toolbar {
                     ToolbarItem(placement: .principal) {
                         Text(draft.topic).font(.broadcast(22)).lineLimit(1).minimumScaleFactor(0.6)

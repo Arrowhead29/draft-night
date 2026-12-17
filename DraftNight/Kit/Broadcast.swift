@@ -172,6 +172,9 @@ extension Crest {
 
 /// The studio: petrol blue with slow light moving through it.
 struct StudioBackdrop: View {
+    /// Off behind the draft, which lasts a while and has plenty moving already.
+    var drifts = true
+
     @Environment(\.accessibilityReduceMotion) private var still
     @State private var swung = false
 
@@ -201,7 +204,7 @@ struct StudioBackdrop: View {
         .allowsHitTesting(false)
         .accessibilityHidden(true)
         .onAppear {
-            guard !still else { return }
+            guard drifts, !still else { return }
             withAnimation(.easeInOut(duration: 17).repeatForever(autoreverses: true)) { swung = true }
         }
     }
