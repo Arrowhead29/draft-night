@@ -51,6 +51,9 @@ struct RoomView: View {
         .onChange(of: topic) { _, text in
             if text != draft.topic { show.run(["t": "setup", "topic": text]) }
         }
+        .onChange(of: draft.topic) { _, text in
+            if field != .topic, text != topic { topic = text }
+        }
         .onChange(of: drafting) { _, on in on ? sit() : show.leave() }
         // Wait for a pause in the typing, so the TV doesn't show half a name.
         .task(id: name) {
@@ -86,14 +89,6 @@ struct RoomView: View {
                 Text("What are you drafting?")
             }
 
-            if showsCode {
-                Section("Invite") {
-                    InvitePane(codeSize: 190)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 8)
-                }
-            }
-
             Section {
                 Toggle("I\u{2019}m Drafting", isOn: $drafting)
                 if drafting {
@@ -109,6 +104,14 @@ struct RoomView: View {
                 Text("You")
             } footer: {
                 if let nameProblem, drafting { Text(nameProblem).foregroundStyle(.red) }
+            }
+
+            if showsCode {
+                Section("Invite") {
+                    InvitePane(codeSize: 190)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 8)
+                }
             }
 
             Section {

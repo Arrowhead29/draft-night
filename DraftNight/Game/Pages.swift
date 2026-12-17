@@ -19,7 +19,18 @@ final class Pages: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
     private var ready: Set<Page> = []
     private var room = "'', ''"
 
-    func make(_ page: Page) -> WKWebView {
+    /// Opens this phone's page while everyone's still in the room, so it's there when the draft starts.
+    func warmUp() {
+        if views[.phone] == nil { _ = make(.phone) }
+    }
+
+    /// The phone's page stays open between drafts. The TV's comes and goes with the TV.
+    fileprivate func view(for page: Page) -> WKWebView {
+        if page == .phone, let view = views[.phone] { return view }
+        return make(page)
+    }
+
+    private func make(_ page: Page) -> WKWebView {
         let config = WKWebViewConfiguration()
         config.userContentController.add(self, name: "game")
         if page == .phone {
@@ -88,6 +99,7 @@ final class Pages: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
     }
 
     fileprivate func gone(_ view: WKWebView) {
+        guard views[.phone] !== view else { return }
         view.configuration.userContentController.removeScriptMessageHandler(forName: "game")
         for (page, other) in views where other === view {
             views[page] = nil
@@ -99,10 +111,25 @@ final class Pages: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
 struct WebScreen: UIViewRepresentable {
     let page: Pages.Page
 
-    func makeUIView(context: Context) -> WKWebView { Pages.shared.make(page) }
-    func updateUIView(_ view: WKWebView, context: Context) {}
+    /// Holds the page, which can outlive this view.
+    final class Frame: UIView {
+        override func layoutSubviews() {
+            super.layoutSubviews()
+            for view in subviews { view.frame = bounds }
+        }
+    }
 
-    static func dismantleUIView(_ view: WKWebView, coordinator: ()) {
-        MainActor.assumeIsolated { Pages.shared.gone(view) }
+    func makeUIView(context: Context) -> Frame {
+        let frame = Frame()
+        frame.addSubview(Pages.shared.view(for: page))
+        return frame
+    }
+
+    func updateUIView(_ frame: Frame, context: Context) {}
+
+    static func dismantleUIView(_ frame: Frame, coordinator: ()) {
+        MainActor.assumeIsolated {
+            for case let view as WKWebView in frame.subviews { Pages.shared.gone(view) }
+        }
     }
 }

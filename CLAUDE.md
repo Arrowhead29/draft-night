@@ -46,6 +46,7 @@ An app that talks to other devices on the Wi-Fi needs `NSLocalNetworkUsageDescri
 ## Things that bite
 
 - **The iPhone plays every sound.** A web page nobody has touched stays silent on a real iPhone, so `tv.html` must never make any. The rules send events and `Booth.swift` plays them. Screen Mirroring carries them to the TV.
+- **Nothing slow on the main thread.** The rules, the server's answers and the clock all run there. Waking up audio took over ten seconds in a simulator and froze the draft, so `Booth` has its own queue.
 - **The server uses plain sockets on purpose.** iOS asks for local network permission when an app reaches out, not when phones connect to it, so nobody sees a prompt. iOS also breaks the socket while the app is asleep, so `Show.open()` starts it again on the same port.
 - **Friends' phones would dim.** Keeping a screen on needs https, which a phone on Wi-Fi can't offer. `stayAwake()` plays a tiny video with a silent sound track instead. It may pause music on that phone. Don't mute it or mark it as looping, or it stops working.
 - **Lists in `phone.html` redraw only when they change** (`draw`). Rebuilding a button under someone's finger loses the tap.
@@ -58,7 +59,7 @@ An app that talks to other devices on the Wi-Fi needs `NSLocalNetworkUsageDescri
 - `node Tools/dev.mjs` runs it on a computer: phones at `localhost:8080`, TV at `/tv`.
 - `python3 Tools/play.py 5 3` plays a whole draft with real browsers: someone reloads, sleeps through a turn, comes back in a new browser and tries a pick that's taken. Add `--shots folder` for pictures and `--wide` for an open Duo.
 - Every push plays 3, 5 and 8 person drafts in WebKit against the app's real server, on a Mac runner.
-- `gh workflow run look.yml -R Arrowhead29/draft-night --ref main` plays a draft on the real app in a Duo and an iPad simulator, and replaces the pictures on the `pictures` branch.
+- `gh workflow run look.yml -R Arrowhead29/draft-night --ref main` plays a draft on the real app in a Duo and an iPad simulator, and replaces the pictures on the `pictures-duo` and `pictures-ipad` branches. It takes about 15 minutes.
 - `python3 Tools/sounds.py` makes the sounds. `Booth` plays whatever `.m4a` has the same name.
 
 ## Building and shipping

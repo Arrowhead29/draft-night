@@ -81,6 +81,9 @@ final class Show {
             run(["t": "hostKey", "key": seat])
             host.rules.connected(seat, true)
             TVDisplay.shared.show { WebScreen(page: .tv).ignoresSafeArea() }
+            // Both take a moment the first time, so get them going before the draft needs them.
+            booth.warmUp()
+            Pages.shared.warmUp()
             let timer = Timer(timeInterval: 0.1, repeats: true) { [weak self] _ in MainActor.assumeIsolated { self?.tick() } }
             RunLoop.main.add(timer, forMode: .common)
             self.timer = timer

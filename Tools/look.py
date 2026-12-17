@@ -7,7 +7,12 @@ import json, subprocess, sys, threading, time, urllib.request
 SIM, OUT = sys.argv[1], sys.argv[2]; URL = "http://127.0.0.1:8080"; n = 0
 def post(path, body): return json.loads(urllib.request.urlopen(urllib.request.Request(URL + path, json.dumps(body).encode()), timeout=10).read())
 def host(**m): return post("/host", m)
-def state(): return json.loads(urllib.request.urlopen(URL + "/state", timeout=10).read())
+def state():
+    try: return json.loads(urllib.request.urlopen(URL + "/state", timeout=10).read())
+    except TimeoutError:
+        # The app's main thread is stuck. Say where.
+        r = subprocess.run(["sample", "DraftNight", "2", "-mayDie"], capture_output=True, text=True); print("STUCK\n" + "\n".join(r.stdout.splitlines()[:140]), flush=True)
+        return json.loads(urllib.request.urlopen(URL + "/state", timeout=90).read())
 def do(friend, **m): return post("/do", {"key": friend.ljust(20, "x"), "msg": m})
 lit = None
 def shot(name):
