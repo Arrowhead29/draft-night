@@ -14,13 +14,19 @@ def state():
         r = subprocess.run(["sample", "DraftNight", "2", "-mayDie"], capture_output=True, text=True); print("STUCK\n" + "\n".join(r.stdout.splitlines()[:140]), flush=True)
         return json.loads(urllib.request.urlopen(URL + "/state", timeout=90).read())
 def do(friend, **m): return post("/do", {"key": friend.ljust(20, "x"), "msg": m})
+def busy(name):
+    """A picture took too long. Is it the app, or the simulator? Say who's working, and whether the app still answers."""
+    began = time.time(); state(); print(f"{name}: no picture after 30 seconds. The app answered in {time.time() - began:.2f}s. Busiest:", flush=True)
+    print("\n".join(subprocess.run(["ps", "-Aro", "%cpu,time,comm"], capture_output=True, text=True).stdout.splitlines()[:9]), flush=True)
+    for who in ["DraftNight", "backboardd"]:
+        r = subprocess.run(["sample", who, "1", "-mayDie"], capture_output=True, text=True).stdout.splitlines(); print(who + "\n" + "\n".join(r[:45]), flush=True)
 lit = None
 def shot(name):
     """The Duo has two screens, and only one is lit."""
     global n, lit; n += 1; file = f"{OUT}/{n:02d}-{name}.png"
     for display in [lit] if lit is not None else ["", "1", "2", "3", "internal", "external"]:
         try: r = subprocess.run(["xcrun", "simctl", "io", SIM, "screenshot"] + ([f"--display={display}"] if display else []) + [file], capture_output=True, text=True, timeout=30)
-        except subprocess.TimeoutExpired: continue
+        except subprocess.TimeoutExpired: busy(name); continue
         if r.returncode == 0: lit = display; print("took", file, "display", display or "default", flush=True); return
     print("no picture of", name, flush=True)
 def line(name):
@@ -58,4 +64,4 @@ while True:
     until(lambda: state()["phase"] != "reveal", "the next pick", 15); assert len(seen) < 99 and time.time() - began < 300
 time.sleep(1.5); shot("vote")
 for f in friends: do(f, t="vote", id=me["id"] if f != "Jess" else next(k for k, v in who.items() if v == "Dana"))
-host(t="skip"); time.sleep(2); shot("counting"); time.sleep(7); shot("champion"); host(t="again"); time.sleep(1.5); shot("room-again")
+host(t="skip"); time.sleep(2); shot("counting"); time.sleep(7); shot("champion"); time.sleep(6); shot("champion-later"); host(t="again"); time.sleep(1.5); shot("room-again")
