@@ -84,7 +84,7 @@ with sync_playwright() as p:
             v = ph[m]; v.wait_for_selector("#votes button"); 
             if j == 0: shot(v, "13-vote")
             v.click("#votes button >> nth=0")
-    s = until(lambda: (lambda x: x if x["phase"] == "champ" else None)(get("/state")), "the champion"); time.sleep(2.5)
+    s = until(lambda: (lambda x: x if x["phase"] == "champ" else None)(get("/state")), "the champion"); time.sleep(4.5 + .62 * N)
     w = phone("someone watching"); w.wait_for_selector("#watch:not([hidden]), #jform"); shot(w, "16-too-late")
     k = ph[NAMES[0]]; shot(k, "14-champion"); shot(tv, "tv-champ"); k.click("#t2") if not a.wide else None; shot(k, "15-board")
     texts = [x["text"] for x in s["picks"]]; assert len(texts) == total and all(texts), texts

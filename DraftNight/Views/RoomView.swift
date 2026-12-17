@@ -24,8 +24,10 @@ struct RoomView: View {
                 NavigationStack {
                     form(showsCode: !wide)
                         .navigationTitle(AppInfo.name)
+                        .navigationBarTitleDisplayMode(.inline)
                         .keyboardDismissButton()
                         .toolbar {
+                            ToolbarItem(placement: .principal) { ShowLogo(size: 27) }
                             ToolbarItem(placement: .primaryAction) {
                                 Button("Settings", systemImage: "gearshape") { showsSettings = true }
                             }
@@ -33,10 +35,10 @@ struct RoomView: View {
                         .safeAreaInset(edge: .bottom) { if field == nil { startButton } }
                 }
             } detail: {
-                InvitePane(codeSize: 300)
+                InvitePane(codeSize: 300, mark: true)
             }
         }
-        .background(Color.studio.ignoresSafeArea())
+        .background(StudioBackdrop())
         .sheet(isPresented: $showsTopics) {
             TopicsView(names: show.topics) { choice in
                 topic = choice
@@ -78,7 +80,7 @@ struct RoomView: View {
             Group {
                 Section {
                     TextField("Best snacks, worst movies, anything", text: $topic, axis: .vertical)
-                        .font(.title3.weight(.semibold))
+                        .font(.broadcast(30))
                         .focused($field, equals: .topic)
                         .submitLabel(.done)
                         .onSubmit { field = nil }
@@ -87,7 +89,7 @@ struct RoomView: View {
                         showsTopics = true
                     }
                 } header: {
-                    Text("What are you drafting?")
+                    tab("Tonight\u{2019}s topic")
                 }
 
                 Section {
@@ -102,16 +104,18 @@ struct RoomView: View {
                         if let me = show.me { ColorRow(mine: me.color, players: draft.players) }
                     }
                 } header: {
-                    Text("You")
+                    tab("Your team")
                 } footer: {
                     if let nameProblem, drafting { Text(nameProblem).foregroundStyle(.red) }
                 }
 
                 if showsCode {
-                    Section("Invite") {
+                    Section {
                         InvitePane(codeSize: 190)
                             .frame(maxWidth: .infinity)
-                            .padding(.vertical, 8)
+                            .padding(.vertical, 12)
+                    } header: {
+                        tab("Invite")
                     }
                 }
 
@@ -128,12 +132,11 @@ struct RoomView: View {
                             }
                     }
                 } header: {
-                    Text("In the Room (\(draft.players.count) of 8)")
+                    tab("In the room, \(draft.players.count) of 8")
                 }
 
-                Section("Draft") {
+                Section {
                     Picker("Rounds", selection: rounds) {
-                        Text("Auto (\(draft.setRounds == 0 ? draft.rounds : automaticRounds))").tag(0)
                         ForEach(1...10, id: \.self) { Text("\($0)").tag($0) }
                     }
                     Picker("Time Per Pick", selection: clock) {
@@ -141,34 +144,39 @@ struct RoomView: View {
                         Text("No limit").tag(0)
                     }
                     Toggle("Room Grades Each Pick", isOn: grades)
+                } header: {
+                    tab("Format")
                 }
 
                 Section {
-                    LabeledContent("TV", value: TVDisplay.shared.isConnected ? "Connected" : "Not connected")
+                    LabeledContent {
+                        Text(TVDisplay.shared.isConnected ? "On the air" : "Not connected")
+                            .foregroundStyle(TVDisplay.shared.isConnected ? Color.gold : .secondary)
+                    } label: {
+                        Label("TV", systemImage: TVDisplay.shared.isConnected ? "tv.fill" : "tv")
+                    }
+                } header: {
+                    tab("Broadcast")
                 } footer: {
                     if !TVDisplay.shared.isConnected {
                         Text("Open Control Center, tap Screen Mirroring and pick your TV. It also works without one.")
                     }
                 }
             }
-            .listRowBackground(Color.studioPanel)
+            .listRowBackground(LinearGradient(colors: [Color(hex: "#154656"), Color(hex: "#0D313D")], startPoint: .top, endPoint: .bottom))
         }
         .scrollContentBackground(.hidden)
-        .background(Color.studio)
+        .background(StudioBackdrop())
         .scrollDismissesKeyboard(.interactively)
     }
 
-    private var automaticRounds: Int {
-        switch draft.players.count {
-        case ...2: return 8
-        case 3: return 6
-        case 4: return 5
-        case 5, 6: return 4
-        default: return 3
-        }
+    private func tab(_ text: String) -> some View {
+        GoldTab(text)
+            .listRowInsets(EdgeInsets(top: 10, leading: 0, bottom: 6, trailing: 0))
+            .accessibilityAddTraits(.isHeader)
     }
 
-    private var rounds: Binding<Int> { Binding { draft.setRounds } set: { show.run(["t": "setup", "rounds": $0]) } }
+    private var rounds: Binding<Int> { Binding { draft.rounds } set: { show.run(["t": "setup", "rounds": $0]) } }
     private var clock: Binding<Int> { Binding { draft.clock } set: { show.run(["t": "setup", "clock": $0]) } }
     private var grades: Binding<Bool> { Binding { draft.grades } set: { show.run(["t": "setup", "grades": $0]) } }
 
@@ -189,12 +197,8 @@ struct RoomView: View {
                 startProblem = show.run(["t": "start"])
             } label: {
                 Text(missing ?? "Start the Draft")
-                    .font(.headline)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 8)
             }
-            .prominentButtonStyle()
-            .tint(Color(hex: "#C92C19"))
+            .buttonStyle(AirButtonStyle())
             .disabled(missing != nil)
         }
         .padding(.horizontal, 20)
@@ -214,10 +218,8 @@ private struct PlayerRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            RoundedRectangle(cornerRadius: 4, style: .continuous)
-                .fill(Color(hex: player.paint[0]))
-                .frame(width: 24, height: 24)
-            Text(player.name).fontWeight(.semibold)
+            Crest(player, size: 38)
+            Text(player.name.uppercased()).font(.broadcast(24))
             Spacer()
             if player.host == true {
                 Text("You").foregroundStyle(.secondary)
@@ -266,11 +268,14 @@ private struct ColorRow: View {
 /// The code to scan, and where it goes.
 struct InvitePane: View {
     var codeSize: CGFloat
+    /// The wide screen's right side has room for the show's name.
+    var mark = false
 
     private var show: Show { .shared }
 
     var body: some View {
         VStack(spacing: 14) {
+            if mark { ShowLogo(size: 46).padding(.bottom, 18) }
             if let code = show.qrCode, let address = show.address {
                 Image(uiImage: code)
                     .interpolation(.none)
@@ -280,7 +285,9 @@ struct InvitePane: View {
                     .background(.white)
                     .frame(width: codeSize, height: codeSize)
                     .accessibilityLabel("Code to join the draft")
-                Text("Scan to draft").font(.title3.weight(.bold))
+                    .overlay { Corners().stroke(Color.gold, lineWidth: 4).padding(-10) }
+                    .padding(10)
+                Text("Scan to draft").font(.broadcast(mark ? 44 : 30))
                 Text("Or type \(address)\nSame Wi-Fi, nothing to install")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
@@ -292,6 +299,20 @@ struct InvitePane: View {
             }
         }
         .frame(maxWidth: .infinity)
+    }
+}
+
+/// Corner brackets around the code, like a camera's frame.
+private struct Corners: Shape {
+    func path(in rect: CGRect) -> Path {
+        let arm = rect.width * 0.17
+        return Path { p in
+            for (x, y, dx, dy) in [(rect.minX, rect.minY, 1.0, 1.0), (rect.maxX, rect.minY, -1.0, 1.0), (rect.minX, rect.maxY, 1.0, -1.0), (rect.maxX, rect.maxY, -1.0, -1.0)] {
+                p.move(to: CGPoint(x: x + arm * dx, y: y))
+                p.addLine(to: CGPoint(x: x, y: y))
+                p.addLine(to: CGPoint(x: x, y: y + arm * dy))
+            }
+        }
     }
 }
 
@@ -311,14 +332,17 @@ private struct TopicsView: View {
                             choose(name)
                             dismiss()
                         } label: {
-                            Text(name).foregroundStyle(.primary).frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
+                            Text(name).font(.broadcast(22)).foregroundStyle(.primary).frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
                     }
                 } footer: {
                     Text("These come with suggestions to pick from. Anything else works too. Just type it.")
                 }
+                .listRowBackground(Color.studioPanel)
             }
+            .scrollContentBackground(.hidden)
+            .background(StudioBackdrop())
             .navigationTitle("Topics")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

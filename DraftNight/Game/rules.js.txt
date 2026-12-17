@@ -18,9 +18,15 @@
     ['#0A7F89', '#043F45', '110,235,235', '#FFFFFF'], ['#DE5C0B', '#742B02', '255,200,110', '#FFFFFF']
   ];
   var MAX = 8, COLORS = PAINT.length, TEXT = 60, NAME = 14, LIST = 40;
-  var ORDER_MS = 7000, ROUND_MS = 6000, GRACE_MS = 900, VOTE_MS = 120000;
+  var GRACE_MS = 900, VOTE_MS = 120000;
+  // The show open plays first, then the order is read from last to first. tv.html keeps the same times.
+  var OPEN_MS = 4900, SLOT_MS = 480, ORDER_HOLD_MS = 2800;
+  // Between rounds: the board, then where everyone's grades stand.
+  var BOARD_MS = 6000, STANDINGS_MS = 5200;
+  // The votes get counted one at a time before the winner shows.
+  var COUNT_WAIT_MS = 1500, COUNT_MS = 620, COUNT_HOLD_MS = 1500;
   // The TV says "the pick is in" for a moment first. Phones wait for it before asking for a grade.
-  var SUSPENSE_MS = 1900, REVEAL_MS = 6500, GRADED_MS = 11000, SHORTEST_MS = 5200, AFTER_GRADES_MS = 2200;
+  var SUSPENSE_MS = 1900, REVEAL_MS = 6500, GRADED_MS = 11000, SHORTEST_MS = 5600, AFTER_GRADES_MS = 2900, GRADE_SHOWS_MS = 2900;
   var CLOCKS = [0, 15, 30, 45, 60, 90];
 
   var topics = [], s, version = 1, events = [], lastTick = 0;
@@ -28,7 +34,7 @@
   function fresh() {
     return {
       phase: 'lobby', players: [], next: 1, order: [], picks: [], cur: 0, rounds: 0, until: 0, since: 0, paused: 0,
-      votes: {}, winners: [], topic: '', list: [], settings: { topic: '', rounds: 0, clock: 30, grades: true }
+      votes: {}, winners: [], topic: '', list: [], settings: { v: 2, topic: '', rounds: 4, clock: 45, grades: true }
     };
   }
   s = fresh();
@@ -107,13 +113,13 @@
 
   // ---- The order of play
 
-  function usualRounds(n) { return n <= 2 ? 8 : n === 3 ? 6 : n === 4 ? 5 : n <= 6 ? 4 : 3; }
   function owner(i) {
     var n = s.order.length, r = Math.floor(i / n), c = i % n;
     return s.order[r % 2 ? n - 1 - c : c];
   }
   function total() { return s.order.length * s.rounds; }
-  function go(phase, now, ms) { s.phase = phase; s.since = now; s.until = ms ? now + ms : 0; changed(); }
+  /// Also drops any sound or line still waiting from the last moment, in case the host moved on early.
+  function go(phase, now, ms) { emit({ cut: true }); s.phase = phase; s.since = now; s.until = ms ? now + ms : 0; changed(); }
 
   function shuffle(a) {
     for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; }
@@ -122,27 +128,31 @@
   function start(now) {
     var t = topics.find(function (x) { return alike(x.name, s.settings.topic) === 2; });
     s.topic = s.settings.topic; s.list = t ? t.items.slice() : [];
-    s.rounds = s.settings.rounds || usualRounds(s.players.length);
+    s.rounds = s.settings.rounds;
     s.order = shuffle(s.players.map(function (p) { return p.id; }));
     s.picks = []; s.votes = {}; s.winners = []; s.cur = 0; s.paused = 0;
-    go('order', now, ORDER_MS);
-    emit({ sound: 'open' }); emit({ say: 'Welcome to Draft Night. Tonight\u2019s topic: ' + s.topic + '.', after: 900 });
+    var n = s.order.length;
+    go('order', now, OPEN_MS + n * SLOT_MS + ORDER_HOLD_MS);
+    emit({ sound: 'open' }); emit({ say: 'Welcome to Draft Night. Tonight\u2019s topic: ' + s.topic + '.', after: 2500 });
+    for (var i = 0; i < n; i++) emit({ sound: i === n - 1 ? 'reveal' : 'snap', after: OPEN_MS + (i + 1) * SLOT_MS });
+    emit({ say: byId(s.order[0]).name + ' has the first pick.', after: OPEN_MS + n * SLOT_MS + 500 });
   }
   function clock(now) {
     go('clock', now, s.settings.clock * 1000);
-    s.beeped = 99;
+    s.beeped = 99; s.hit = false;
     emit({ sound: 'onclock' }); emit({ say: byId(owner(s.cur)).name + ' is on the clock.', after: 700 });
   }
   function land(text, how, now) {
     var id = owner(s.cur);
     s.picks[s.cur] = { p: id, text: text, how: how, left: s.until ? Math.max(0, Math.round((s.until - now) / 1000)) : null, grades: {} };
+    s.hit = false;
+    go('reveal', now, !text ? 5200 : s.settings.grades ? GRADED_MS : REVEAL_MS);
     if (!text) emit({ sound: 'buzzer' });
     else {
       s.players.forEach(function (p) { if (p.id === id) p.queue = p.queue.filter(function (q) { return alike(q, text) !== 2; }); });
       emit({ sound: 'pickin' }); emit({ sound: 'reveal', after: SUSPENSE_MS - 100 });
       emit({ say: 'With pick ' + (s.cur + 1) + ', ' + byId(id).name + ' selects ' + text + '.', after: SUSPENSE_MS + 250 });
     }
-    go('reveal', now, !text ? 3200 : s.settings.grades ? GRADED_MS : REVEAL_MS);
   }
   // Compared by key, because this runs over a whole list every time a screen changes.
   var keys = Object.create(null);
@@ -160,10 +170,12 @@
     s.cur++;
     if (s.cur >= total()) {
       if (s.players.length < 3) return finish(now);
-      emit({ sound: 'vote' }); emit({ say: 'The board is full. Who had the best draft?', after: 600 });
-      return go('vote', now, VOTE_MS);
+      go('vote', now, VOTE_MS);
+      emit({ sound: 'vote' }); return emit({ say: 'The board is full. Who had the best draft?', after: 600 });
     }
-    if (s.cur % s.order.length === 0) { emit({ sound: 'round' }); return go('round', now, ROUND_MS); }
+    if (s.cur % s.order.length === 0) {
+      go('round', now, BOARD_MS + (s.settings.grades ? STANDINGS_MS : 0)); return emit({ sound: 'round' });
+    }
     clock(now);
   }
   function tally() {
@@ -177,9 +189,12 @@
     var top = rows[0];
     s.winners = top.votes || top.grade ? rows.filter(function (r) { return r.votes === top.votes && Math.abs(r.grade - top.grade) < .001; }).map(function (r) { return r.id; }) : [];
     if (s.winners.length === s.order.length) s.winners = [];
+    var count = Object.keys(s.votes).length;
+    s.tally = count && s.winners.length ? COUNT_WAIT_MS + count * COUNT_MS + COUNT_HOLD_MS : 0;
     go('champ', now);
-    emit({ sound: 'champ' });
-    if (s.winners.length) emit({ say: s.winners.map(function (id) { return byId(id).name; }).join(' and ') + (s.winners.length > 1 ? ' win' : ' wins') + ' Draft Night.', after: 1500 });
+    if (s.tally) { emit({ sound: 'roll' }); for (var i = 0; i < count; i++) emit({ sound: 'count', after: COUNT_WAIT_MS + i * COUNT_MS }); }
+    emit({ sound: 'champ', after: s.tally });
+    if (s.winners.length) emit({ say: s.winners.map(function (id) { return byId(id).name; }).join(' and ') + (s.winners.length > 1 ? ' win' : ' wins') + ' Draft Night.', after: s.tally + 2300 });
   }
   function everyoneVoted() { return s.players.every(function (p) { return !p.on || s.votes[p.id]; }) && Object.keys(s.votes).length > 0; }
   function everyoneGraded() {
@@ -198,6 +213,9 @@
       var sec = Math.ceil(left / 1000);
       if (sec <= 5 && sec > 0 && sec < s.beeped) { s.beeped = sec; emit({ sound: 'tick' }); }
       if (left <= -GRACE_MS) timeUp(now);
+    } else if (s.phase === 'reveal' && s.settings.grades && !s.hit && left <= GRADE_SHOWS_MS && left > 0) {
+      s.hit = true; var v = score(s.picks[s.cur]);
+      if (v != null) emit({ sound: v > 4 ? 'aplus' : 'grade' });
     } else if (left <= 0) {
       if (s.phase === 'order' || s.phase === 'round') clock(now);
       else if (s.phase === 'reveal') advance(now);
@@ -282,7 +300,7 @@
     setup: function (m) {
       var t = s.settings;
       if (m.topic != null) t.topic = String(m.topic).replace(/\s+/g, ' ').slice(0, 60);
-      if (m.rounds != null) t.rounds = Math.max(0, Math.min(10, m.rounds | 0));
+      if (m.rounds != null) t.rounds = Math.max(1, Math.min(10, m.rounds | 0));
       if (m.clock != null && CLOCKS.indexOf(m.clock | 0) >= 0) t.clock = m.clock | 0;
       if (m.grades != null) t.grades = !!m.grades;
       changed(); return yes;
@@ -324,7 +342,7 @@
     },
     /// Back to the room with the same people, for another topic.
     again: function (m) {
-      s.phase = 'lobby'; s.picks = []; s.order = []; s.votes = {}; s.winners = []; s.paused = 0; s.until = 0; s.cur = 0;
+      emit({ cut: true }); s.phase = 'lobby'; s.picks = []; s.order = []; s.votes = {}; s.winners = []; s.paused = 0; s.until = 0; s.cur = 0;
       s.players.forEach(function (p) { p.queue = []; });
       s.players = s.players.filter(function (p) { return p.on || p.host; });
       s.settings.topic = ''; changed(); return yes;
@@ -345,11 +363,11 @@
     var live = s.phase !== 'lobby', t = s.paused || now;
     var o = {
       v: version, phase: s.phase, paused: !!s.paused, left: s.until ? s.until - t : null, gone: s.since ? t - s.since : 0,
-      topic: live ? s.topic : s.settings.topic, rounds: live ? s.rounds : s.settings.rounds || usualRounds(Math.max(s.players.length, 2)),
-      clock: s.settings.clock, grades: s.settings.grades, tv: !!s.tv, suspense: SUSPENSE_MS,
+      topic: live ? s.topic : s.settings.topic, rounds: live ? s.rounds : s.settings.rounds,
+      clock: s.settings.clock, grades: s.settings.grades, tv: !!s.tv, gradeAt: GRADE_SHOWS_MS, boardFor: BOARD_MS, openFor: OPEN_MS, slotFor: SLOT_MS, countWait: COUNT_WAIT_MS, countEach: COUNT_MS, suspense: SUSPENSE_MS,
       players: s.players.map(function (p) {
         var r = { id: p.id, name: p.name, color: p.color, paint: PAINT[p.color], on: p.on };
-        if (s.settings.grades && live) r.grade = letter(draftScore(p.id));
+        if (s.settings.grades && live) { r.grade = letter(draftScore(p.id)); if (tv) r.score = draftScore(p.id); }
         if (s.phase === 'champ') r.votes = v[p.id] || 0;
         if (host) r.host = p.host;
         return r;
@@ -365,10 +383,9 @@
       o.graded = Object.keys(k.grades);
       if (tv) o.marks = k.grades;
     }
-    if (s.phase === 'vote') o.voted = Object.keys(s.votes).length;
-    if (s.phase === 'champ') o.winners = s.winners;
-    if (host) { o.auto = s.settings.rounds === 0; o.setRounds = s.settings.rounds; }
-    if (tv && live) o.best = s.list.filter(free).slice(0, 5);
+    if (s.phase === 'vote') { o.voted = Object.keys(s.votes).length; if (tv) o.votedBy = Object.keys(s.votes); }
+    if (s.phase === 'champ') { o.winners = s.winners; o.tally = s.tally || 0; }
+    if (tv && live) o.best = s.list.filter(free).slice(0, 8);
     if (tv || host) return o;
 
     o.you = me ? me.id : null;
@@ -396,6 +413,8 @@
       var r = JSON.parse(text);
       if (!r || !Array.isArray(r.players)) return false;
       s = Object.assign(fresh(), r);
+      // Games saved by the first version had other defaults. Give them these once.
+      if (s.settings.v !== 2) { s.settings.v = 2; s.settings.rounds = 4; s.settings.clock = 45; }
       s.players.forEach(function (p) { p.on = false; });
       if (playing() && !s.paused) s.paused = Math.min(now, s.until || now);
       changed(); return true;

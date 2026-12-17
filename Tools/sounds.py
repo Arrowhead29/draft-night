@@ -63,11 +63,16 @@ SOUNDS = {
     "vote": lambda: hall(mix(3.2, (0, sweep(.7, True, .7)), (.5, chord("F3 C4", 1.9, .6, .3, .8)), (.85, chord("F4 A4", 1.55, .6, .3, .8)), (1.2, chord("C5", 1.2, .7, .25, .8)), (.5, drum(43, 1.5, .6))), .3),
     "champ": lambda: hall(mix(7.2, (0, sweep(.7)), (.6, chord("C4 F4", .17, .9)), (.8, chord("C4 F4", .17, .9)), (1.0, chord("C4 F4 A4", .5, .9)), (1.0, drum(43, 1, .8)), (1.52, chord("D4 Bb4", .3, .9)), (1.84, chord("Eb4 Bb4 C5", .3, .9)),
                                    (2.16, chord("Bb3 F4 Bb4 D5", .92, .85)), (2.16, hit(58, .8)), (3.1, chord("C4 G4 C5 E5", .92, .85)), (3.1, hit(65, .8)), (4.04, chord("F3 C4 F4 A4 C5 F5", 2.6, .85, .03, 1.3)), (4.04, brass("F2", 2.6, .03, 1.2, 1.3)), (4.04, hit(43, 1.15)), (4.5, drum(43, 1, .5)), (4.96, drum(43, 1, .6)), (5.42, hit(43, .7)))),
+    "snap": lambda: hall(mix(.8, (0, drum(70, .5, .8)), (0, chord("F3 C4", .16, .7, .01, .08)), (0, crash(.5, .25))), .16, .7),
+    "grade": lambda: hall(mix(1.7, (0, hit(49, .8)), (0, chord("F3 C4 F4", .5, .6, .015, .3)), (.02, bell("F5", 1.2, .5)))),
+    "aplus": lambda: hall(mix(2.8, (0, hit(43, 1)), (0, chord("F3 C4 F4 A4 C5", 1.1, .7, .02, .6)), *[(.06 + i * .075, bell(n, 1.5, .55)) for i, n in enumerate("F5 A5 C6 F6 A6 C7".split())])),
+    "roll": lambda: hall(mix(9.5, *[(i * .055, drum(96 + (i % 2) * 5, .3, min(.5, .1 + i * .0026) * (1 + .18 * (i % 3 == 0)))) for i in range(168)]), .3),
+    "count": lambda: hall(mix(.9, (0, drum(58, .7, .9)), (0, bell("C6", .6, .5)), (0, chord("F3 C4", .18, .5, .01, .1))), .16, .7),
     "join": lambda: hall(mix(.9, (0, bell("F5", .5, .5)), (.09, bell("C6", .7, .6))), .18, .6),
     "tick": lambda: mix(.16, (0, np.repeat((band(R.standard_normal(int(.16 * SR)), 1800, 5200) * np.exp(-T(.16) * 90) * 1.2 + np.sin(2 * np.pi * 1250 * T(.16)) * np.exp(-T(.16) * 60) * .5)[:, None], 2, 1))),
     "buzzer": lambda: hall(mix(1.2, (0, chord("F2 F#2 C3", .75, 1.3, .01, .08))), .12, .6),
 }
-PEAK = {"reveal": .92, "champ": .9, "open": .86, "onclock": .7, "pickin": .62, "round": .74, "vote": .66, "join": .36, "tick": .4, "buzzer": .6}
+PEAK = {"reveal": .92, "champ": .9, "open": .86, "onclock": .7, "pickin": .62, "round": .74, "vote": .66, "snap": .5, "grade": .7, "aplus": .82, "roll": .42, "count": .66, "join": .36, "tick": .4, "buzzer": .6}
 if __name__ == "__main__":
     for name, make in SOUNDS.items():
         if sys.argv[1:] and name not in sys.argv[1:]: continue

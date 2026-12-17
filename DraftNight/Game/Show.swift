@@ -17,9 +17,8 @@ struct DraftView: Decodable, Equatable {
     var phase = "lobby"
     var paused = false
     var topic = ""
-    var rounds = 0
-    var setRounds = 0
-    var clock = 30
+    var rounds = 4
+    var clock = 45
     var grades = true
     var players: [Player] = []
 

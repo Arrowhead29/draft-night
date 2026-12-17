@@ -46,7 +46,7 @@ jobs:
         run: |
           app=$(find build/DerivedData/Build/Products -name '*.app' -maxdepth 3 | head -1)
           for f in rules.js.txt topics.json phone.html tv.html big.woff2 bigitalic.woff2 mid.woff2 text.woff2 \
-                   open.m4a onclock.m4a pickin.m4a reveal.m4a round.m4a vote.m4a champ.m4a join.m4a tick.m4a buzzer.m4a; do
+                   open.m4a onclock.m4a pickin.m4a reveal.m4a round.m4a vote.m4a champ.m4a join.m4a tick.m4a buzzer.m4a snap.m4a grade.m4a aplus.m4a roll.m4a count.m4a BroadcastBlack.ttf BroadcastBlackItalic.ttf; do
             [ -f "$app/$f" ] || { echo "::error::$f is missing from the app"; exit 1; }
           done
 

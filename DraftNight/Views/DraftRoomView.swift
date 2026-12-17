@@ -15,12 +15,15 @@ struct DraftRoomView: View {
                 // The page handles the keyboard and the home bar itself.
                 .ignoresSafeArea(.keyboard)
                 .ignoresSafeArea(.container, edges: .bottom)
-                .background(Color.studio.ignoresSafeArea())
+                .background(StudioBackdrop())
                 .navigationTitle(draft.topic)
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbarBackground(Color.studio, for: .navigationBar)
                 .toolbarBackground(.visible, for: .navigationBar)
                 .toolbar {
+                    ToolbarItem(placement: .principal) {
+                        Text(draft.topic).font(.broadcast(22)).lineLimit(1).minimumScaleFactor(0.6)
+                    }
                     if draft.isOver {
                         ToolbarItem(placement: .primaryAction) {
                             Button("New Draft") {
@@ -41,6 +44,7 @@ struct DraftRoomView: View {
             NavigationStack {
                 InvitePane(codeSize: 260)
                     .frame(maxHeight: .infinity)
+                    .background(StudioBackdrop())
                     .navigationTitle("Rejoin")
                     .navigationBarTitleDisplayMode(.inline)
                     .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { showsInvite = false } } }

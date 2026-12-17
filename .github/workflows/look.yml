@@ -61,3 +61,23 @@ jobs:
           git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A && git commit -qm "The app in a simulator, $GITHUB_SHA"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" "$BRANCH"
+
+  tv:
+    name: TV
+    runs-on: xcode-27
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Film the broadcast in WebKit, the engine the app shows it with
+        run: |
+          python3 -m venv venv && venv/bin/pip install -q playwright && venv/bin/playwright install webkit
+          venv/bin/python Tools/film.py "Kyle,Jess,Marcus,Dana,Theo" "Best snacks" 4 look --webkit
+
+      - name: Keep the pictures on a branch
+        if: always()
+        run: |
+          cd look && git init -q -b pictures-tv
+          git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "The TV in WebKit, $GITHUB_SHA"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" pictures-tv

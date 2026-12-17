@@ -9,6 +9,7 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
+                Group {
                 Section {
                     Toggle(isOn: $sounds) {
                         Label { Text("Sounds") } icon: { SettingsIcon(symbol: "speaker.wave.2.fill", color: .red) }
@@ -27,7 +28,11 @@ struct SettingsView: View {
                 Section {
                     LabeledContent("Version", value: AppInfo.version)
                 }
+                }
+                .listRowBackground(Color.studioPanel)
             }
+            .scrollContentBackground(.hidden)
+            .background(StudioBackdrop())
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

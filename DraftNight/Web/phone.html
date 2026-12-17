@@ -17,7 +17,8 @@ html{height:100%;background:var(--deep);-webkit-text-size-adjust:100%}
 body{min-height:100%;color:#fff;font:500 17px/1.35 Text,system-ui,sans-serif;-webkit-font-smoothing:antialiased;touch-action:manipulation;display:flex;flex-direction:column;padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left)}
 button,input{font:inherit;color:inherit;border:0;border-radius:0;margin:0;background:none;padding:0;-webkit-appearance:none;appearance:none}
 button{cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
-button:active{opacity:.75}
+button{transition:transform .12s,opacity .12s}
+button:active{opacity:.85;transform:scale(.975)}
 :focus-visible{outline:3px solid var(--metal);outline-offset:2px}
 h1,h2,.big{font-family:Big,Impact,sans-serif;font-weight:900;letter-spacing:-.01em;line-height:.9;overflow-wrap:anywhere}
 .up{text-transform:uppercase}.metal{color:var(--metal)}.mist{color:var(--mist)}.bad{color:var(--bad)}
@@ -25,11 +26,26 @@ h1,h2,.big{font-family:Big,Impact,sans-serif;font-weight:900;letter-spacing:-.01
 .lab span{color:var(--mist);font-weight:500}
 .word{font-family:Big;font-style:italic;font-weight:900;line-height:.8}.word b{color:var(--metal);font-weight:900}
 
-.flood{background:linear-gradient(180deg,transparent 45%,rgba(0,0,0,.36)),radial-gradient(120% 90% at 78% -6%,rgba(var(--l),.5),transparent 70%),linear-gradient(105deg,transparent 0 56%,rgba(0,0,0,.1) 56% 72%,transparent 72%),var(--c);color:var(--i)}
+.flood{position:relative;background:repeating-linear-gradient(105deg,rgba(255,255,255,.035) 0 1px,transparent 1px 6px),linear-gradient(180deg,transparent 45%,rgba(0,0,0,.36)),radial-gradient(120% 90% at 78% -6%,rgba(var(--l),.5),transparent 70%),linear-gradient(105deg,transparent 0 56%,rgba(0,0,0,.1) 56% 72%,transparent 72%),var(--c);color:var(--i)}
 .gold{background:linear-gradient(180deg,#FFF6DF 8%,#EBD29E 34%,#B88F4C 50%,#F3DFB2 56%,#D5B376 88%);-webkit-background-clip:text;background-clip:text;color:transparent}
-.go{width:100%;min-height:58px;background:var(--paper);color:var(--ink);font-size:20px;font-weight:800;padding:8px 16px}
+.go{width:100%;min-height:58px;background:linear-gradient(180deg,#fff,#E6ECEA);box-shadow:0 10px 20px rgba(0,0,0,.25),inset 0 1px 0 #fff;color:var(--ink);font-size:20px;font-weight:800;padding:8px 16px}
 .go:disabled{opacity:.45}
 .pad{padding:0 20px}
+.tab{display:inline-flex;align-items:center;align-self:flex-start;background:linear-gradient(180deg,#F8E7BF,#E3C486 46%,#C9A25C 54%,#EBD29E);color:var(--ink);font:900 22px/1 Big;height:30px;padding:0 20px 1px 12px;clip-path:polygon(0 0,100% 0,calc(100% - 9px) 100%,0 100%)}
+.tag{display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(180deg,rgba(255,255,255,.2),transparent 45%,rgba(0,0,0,.16)),var(--c);color:var(--i);font:900 20px/1 Big;text-transform:uppercase;height:26px;min-width:46px;padding:0 9px;clip-path:polygon(5px 0,100% 0,calc(100% - 5px) 100%,0 100%)}
+.crest{display:block;flex:none;filter:drop-shadow(0 4px 6px rgba(0,0,0,.3))}
+.lock{display:flex;align-items:center;gap:.2em}.lock svg{width:1em;height:1em;flex:none}
+#rays{position:fixed;inset:0;z-index:-1;overflow:hidden;background:radial-gradient(120% 60% at 80% -5%,#1D5566,transparent 70%),var(--deep)}
+#rays i{position:absolute;top:-20vh;width:40vw;height:150vh;transform-origin:50% 0;background:linear-gradient(180deg,rgba(86,178,204,.22),transparent 75%);clip-path:polygon(42% 0,58% 0,100% 100%,0 100%)}
+#track{display:flex;align-items:center;gap:6px;padding:8px 20px 9px;background:var(--ink);font-size:16px;font-weight:600;color:var(--mist);overflow:hidden;white-space:nowrap}
+#track .tag.mineup{clip-path:none;box-shadow:inset 0 0 0 2px var(--metal)}
+/* Your turn: the color sweeps in and the headline lands, then it clears. */
+#takeover{position:fixed;inset:0;z-index:8;overflow:hidden;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:#fff;text-align:center}
+#takeover .p{position:absolute;top:-10%;height:120%;width:150%;left:-25%;transform:translateX(-135%) skewX(-12deg);animation:sweep 1.3s cubic-bezier(.6,.04,.25,1) both}
+#takeover .x{position:relative;animation:land 1.3s cubic-bezier(.16,1,.3,1) both}
+@keyframes sweep{0%{transform:translateX(-135%) skewX(-12deg)}28%,74%{transform:translateX(0) skewX(-12deg)}100%{transform:translateX(135%) skewX(-12deg)}}
+@keyframes land{0%,16%{transform:scale(1.7);opacity:0}32%,74%{transform:none;opacity:1}90%,100%{opacity:0;transform:translateX(120px)}}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:7}
 
 #strip{position:sticky;top:0;z-index:3;padding:calc(env(safe-area-inset-top) + 12px) 20px 12px;display:flex;align-items:center;gap:14px;background:var(--c);color:var(--i);min-height:72px}
 #strip .w{flex:1;min-width:0;font-weight:500;line-height:1.25}
@@ -57,6 +73,7 @@ section{display:flex;flex-direction:column}
 #clock{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:calc(env(safe-area-inset-top) + 18px) 20px 14px}
 #clock .t{font-weight:700;font-size:19px;line-height:1.25}
 #clock .t span{display:block;font-weight:500;font-size:17px}
+.hot .n{background:linear-gradient(180deg,#fff 8%,#FFD2C4 34%,#F0644A 52%,#FFB39F 60%,#E0472E);-webkit-background-clip:text;background-clip:text;color:transparent}.hot~#left div{background:#FF6A4E}
 #clock .n{font-family:Big;font-weight:900;font-size:120px;line-height:.72;padding:8px 4px 4px 0;font-variant-numeric:tabular-nums}
 #left{height:8px;background:rgba(0,0,0,.36)}#left div{height:8px;background:var(--metal);transform-origin:0 0}
 #box{display:flex;gap:8px;padding:18px 20px 0}
@@ -70,9 +87,9 @@ section{display:flex;flex-direction:column}
 .mine #under{background:var(--deep);color:#fff;margin-top:22px;flex:1}
 #under{padding:20px 20px 24px;display:flex;flex-direction:column;gap:22px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.chips button{min-height:44px;padding:6px 14px;background:var(--panel);font-weight:600;text-align:left}
+.chips button{min-height:44px;padding:6px 14px;background:linear-gradient(180deg,#1A5163,#0E3441);box-shadow:inset 0 1px 0 rgba(255,255,255,.16);font-weight:600;text-align:left}
 .list{display:flex;flex-direction:column;gap:6px;margin-top:10px}
-.it{display:flex;align-items:stretch;background:var(--panel);min-height:50px}
+.it{display:flex;align-items:stretch;background:linear-gradient(180deg,#154656,#0D313D);box-shadow:inset 0 1px 0 rgba(255,255,255,.12);min-height:50px}
 .it .x{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:8px 4px 8px 14px;text-align:left;font-weight:600;overflow-wrap:anywhere}
 .it .x i{font:900 28px/1 Big;color:var(--metal);min-width:20px}
 .it button.s{width:46px;display:grid;place-items:center;color:var(--mist)}
@@ -88,18 +105,19 @@ section{display:flex;flex-direction:column}
 #reveal h1{margin-top:auto;padding-top:22px;font-size:76px;line-height:.86;text-transform:uppercase;text-wrap:balance}
 .grades{display:flex;gap:6px;margin-top:14px}
 .grades button{flex:1;height:112px;background:var(--paper);color:var(--ink);font:900 74px/1 Big}
-.grades button.on{background:var(--metal)}
+.grades button{background:linear-gradient(180deg,#fff,#DFE6E4);box-shadow:inset 0 1px 0 #fff,0 8px 16px rgba(0,0,0,.25)}
+.grades button.on{background:linear-gradient(180deg,#F8E7BF,#E3C486 46%,#C9A25C 54%,#EBD29E);transform:translateY(-4px)}
 .final{font:900 190px/.74 Big;padding:16px 10px 8px 0;align-self:flex-start}
 
 .votes{display:flex;flex-direction:column;gap:10px;margin-top:18px}
-.votes button{background:var(--c);color:var(--i);padding:14px 16px 15px;text-align:left;width:100%}
+.votes button{background:linear-gradient(180deg,rgba(255,255,255,.18),transparent 45%,rgba(0,0,0,.2)),linear-gradient(105deg,transparent 66%,rgba(0,0,0,.12) 66%),var(--c);color:var(--i);padding:14px 16px 15px;text-align:left;width:100%}
 .votes .on{outline:5px solid var(--metal)}
 .votes .r{display:flex;justify-content:space-between;align-items:center;gap:12px;font:900 38px/1 Big;text-transform:uppercase}
 .votes p{margin-top:8px;font-size:16px;font-weight:600;line-height:1.3}
 
 #board{padding:20px 20px 28px;gap:14px}
-.team .h{background:var(--c);color:var(--i);display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 14px 9px;font:900 30px/1 Big;text-transform:uppercase}
-.team .k{display:flex;justify-content:space-between;gap:12px;background:var(--panel);padding:9px 14px;font-weight:600;border-top:2px solid var(--deep)}
+.team .h{background:linear-gradient(180deg,rgba(255,255,255,.18),transparent 45%,rgba(0,0,0,.2)),var(--c);color:var(--i);display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 14px 9px;font:900 30px/1 Big;text-transform:uppercase}
+.team .k{display:flex;justify-content:space-between;gap:12px;background:linear-gradient(180deg,#133F4E,#0D313D);padding:9px 14px;font-weight:600;border-top:2px solid var(--deep)}
 .team .k b{font:900 24px/1 Big;color:var(--metal);white-space:nowrap}
 #tabs{position:sticky;bottom:0;z-index:3;display:flex;background:var(--ink);padding-bottom:env(safe-area-inset-bottom)}
 #tabs button{flex:1;height:56px;font-weight:700;color:var(--mist);border-top:4px solid transparent}
@@ -115,14 +133,15 @@ section{display:flex;flex-direction:column}
   .two #board{display:flex!important;border-left:2px solid var(--ink);padding-top:24px}
 }
 #play{flex:1;display:flex;flex-direction:column}
-@media (prefers-reduced-motion:no-preference){.pop{animation:pop .35s cubic-bezier(.2,1.2,.4,1)}@keyframes pop{from{transform:scale(1.25)}}}
+@media (prefers-reduced-motion:no-preference){#rays i{animation:ray 17s ease-in-out infinite alternate}@keyframes ray{from{transform:rotate(var(--a))}to{transform:rotate(var(--b))}}.hot .n{animation:beat 1s infinite}@keyframes beat{0%{transform:scale(1.06)}40%{transform:none}}.slam{animation:slam .5s cubic-bezier(.2,1.25,.4,1)}@keyframes slam{from{transform:scale(2);opacity:0}}.rise{animation:rise .45s cubic-bezier(.16,1,.3,1)}@keyframes rise{from{transform:translateY(26px);opacity:0}}.pop{animation:pop .35s cubic-bezier(.2,1.2,.4,1)}@keyframes pop{from{transform:scale(1.25)}}}
 </style>
 </head>
 <body>
+<div id="rays"><i style="left:-6vw;--a:-22deg;--b:-6deg;transform:rotate(-14deg)"></i><i style="left:62vw;--a:8deg;--b:24deg;transform:rotate(16deg)"></i></div>
 <div id="lost" role="status" hidden>Reconnecting…</div>
 <main>
   <section id="join" hidden>
-    <div class="word" style="font-size:76px">DRAFT <b>NIGHT</b></div>
+    <div class="lock" id="lock1" style="font-size:66px"><div class="word">DRAFT <b>NIGHT</b></div></div>
     <p id="jtopic" class="mist"></p>
     <form id="jform" style="display:flex;flex-direction:column;gap:14px">
       <label class="lab" for="name">Your name</label>
@@ -135,15 +154,16 @@ section{display:flex;flex-direction:column}
   </section>
 
   <section id="room" hidden>
-    <div class="me flood big up" id="rname"></div>
-    <div><div class="lab">Your color</div><div class="swatches" id="swatches" style="margin-top:10px"></div></div>
-    <div><div class="lab">In the room</div><div class="who" id="who" style="margin-top:10px"></div></div>
-    <div><div class="lab">Topic</div><h2 id="rtopic" style="font-size:46px;margin-top:8px"></h2><p class="mist" id="rwait" style="margin-top:10px"></p></div>
+    <div class="me flood rise" id="rcardme" style="display:flex;align-items:center;gap:18px"><div id="rcrest"></div><div class="big up" id="rname" style="min-width:0"></div></div>
+    <div><span class="tab">Your color</span><div class="swatches" id="swatches" style="margin-top:10px"></div></div>
+    <div><span class="tab">In the room</span><div class="who" id="who" style="margin-top:10px"></div></div>
+    <div><span class="tab">Tonight’s topic</span><h2 id="rtopic" style="font-size:46px;margin-top:8px"></h2><p class="mist" id="rwait" style="margin-top:10px"></p></div>
     <div id="early"></div>
   </section>
 
   <div id="play" hidden>
-    <header id="strip"><div class="w"><b id="sb"></b><span id="ss"></span></div><div class="n" id="sn"></div></header>
+    <header id="strip"><div id="screst"></div><div class="w"><b id="sb"></b><span id="ss"></span></div><div class="n" id="sn"></div></header>
+    <div id="track"></div>
     <section id="draft">
       <div id="clock"><div class="t"><b id="ct">You’re on the clock</b><span id="cs"></span></div><div class="n gold" id="cn"></div></div>
       <div id="left"><div></div></div>
@@ -151,16 +171,16 @@ section{display:flex;flex-direction:column}
       <p id="note" role="alert" hidden></p>
       <div id="under">
         <div id="owed" hidden></div>
-        <div id="ideas"><div class="lab">Best available</div><div class="chips" id="chips"></div></div>
-        <div id="mylist"><div class="lab">Your list <span>Only you see this</span></div><div class="list" id="list"></div></div>
+        <div id="ideas"><span class="tab">Best available</span><div class="chips" id="chips"></div></div>
+        <div id="mylist"><div class="lab" style="align-items:center"><span class="tab" style="color:var(--ink);font-weight:900">Your list</span> <span>Only you see this</span></div><div class="list" id="list"></div></div>
       </div>
     </section>
     <section id="reveal">
-      <div class="card flood" id="rcard"><div style="font-weight:700;font-size:19px;line-height:1.25"><span id="rwho"></span><span id="rpick" style="display:block;font-weight:500;font-size:17px"></span></div><h1 id="rtext"></h1></div>
+      <div class="card flood" id="rcard"><div style="display:flex;align-items:center;gap:14px"><div id="vcrest"></div><div style="font-weight:700;font-size:19px;line-height:1.25"><span id="rwho"></span><span id="rpick" style="display:block;font-weight:500;font-size:17px"></span></div></div><h1 id="rtext"></h1></div>
       <div class="pad" style="padding-top:24px"><h2 id="gt" style="font-size:40px"></h2><div class="grades" id="grades"></div><div class="final gold" id="final" hidden></div><p class="mist" id="gs" style="margin-top:12px"></p></div>
     </section>
     <section id="vote" class="pad" style="padding-top:calc(env(safe-area-inset-top) + 26px);padding-bottom:28px"><h1 style="font-size:58px">Who had the best draft?</h1><p class="mist" id="vs" style="margin-top:12px"></p><div class="votes" id="votes"></div></section>
-    <section id="end"><div class="flood" id="ecard" style="padding:calc(env(safe-area-inset-top) + 30px) 20px 30px"><div class="big gold up" style="font-size:44px;padding:4px 0" id="et"></div><h1 class="up" id="en" style="font-size:92px;margin-top:8px"></h1><p id="es" style="margin-top:14px;font-weight:700;font-size:19px"></p></div><p class="mist pad" id="ew" style="padding-top:20px"></p></section>
+    <section id="end"><div class="flood" id="ecard" style="padding:calc(env(safe-area-inset-top) + 30px) 20px 30px"><div id="ecrest" style="margin-bottom:16px"></div><span class="tab" style="font-size:32px;height:44px;padding:0 28px 1px 16px" id="et"></span><h1 class="up" id="en" style="font-size:92px;margin-top:8px"></h1><p id="es" style="margin-top:14px;font-weight:700;font-size:19px"></p></div><p class="mist pad" id="ew" style="padding-top:20px"></p></section>
   </div>
   <section id="board" hidden></section>
 </main>
@@ -177,6 +197,35 @@ function h(sel, props, ...kids) {
   return e;
 }
 const svg = d => { const e = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); e.setAttribute('viewBox', '0 0 24 24'); e.setAttribute('width', 22); e.setAttribute('height', 22); e.setAttribute('aria-hidden', 'true'); const p = document.createElementNS(e.namespaceURI, 'path'); p.setAttribute('d', d); p.setAttribute('fill', 'none'); p.setAttribute('stroke', 'currentColor'); p.setAttribute('stroke-width', 2.6); e.append(p); return e; };
+const el = (box, html) => { const e = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); e.setAttribute('viewBox', box); e.setAttribute('aria-hidden', 'true'); e.innerHTML = html; return e; };
+const GOLD = id => `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF6DF"/><stop offset=".48" stop-color="#D9BA7C"/><stop offset=".52" stop-color="#A97F3D"/><stop offset="1" stop-color="#EBD29E"/></linearGradient>`;
+const logo = () => el('0 0 200 200', `<defs>${GOLD('lg')}</defs><path d="M46 10H190L154 190H10Z" fill="url(#lg)"/><path d="M57 24H173L143 176H27Z" fill="#071D25"/><path d="M102 40l13.500 35.600 38 1.800-29.700 23.800 10 36.800L102 117l-31.800 21 10-36.800-29.700-23.800 38-1.800z" fill="url(#lg)"/><path d="M47 154h84l-2.400 12H44.600z" fill="url(#lg)"/>`);
+// The same crests the TV draws: a shape and color for each seat, with your initial.
+const SHAPES = ['M100 8L182 34V104C182 150 146 178 100 194C54 178 18 150 18 104V34Z', 'M100 8A92 92 0 1 1 99.900 8Z', 'M100 6L182 53V147L100 194L18 147V53Z', 'M22 14H178V120L100 194L22 120Z', 'M100 8L190 76L158 184H42L10 76Z', 'M52 12H148Q188 12 188 52V148Q188 188 148 188H52Q12 188 12 148V52Q12 12 52 12Z', 'M62 10H138L190 62V138L138 190H62L10 138V62Z', 'M18 18L100 40L182 18V122L100 194L18 122Z'];
+let marks = 0;
+function crest(p, px) {
+  const d = SHAPES[p.color % 8], id = 'm' + ++marks, c = p.paint;
+  const e = el('0 0 200 200', `<defs>${GOLD(id + 'k')}<linearGradient id="${id}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c[0]}"/><stop offset="1" stop-color="${c[1]}"/></linearGradient><clipPath id="${id}c"><path d="${d}"/></clipPath></defs><path d="${d}" fill="url(#${id}k)"/><path d="${d}" transform="translate(7 7) scale(.93)" fill="${c[1]}"/><g transform="translate(13 13) scale(.87)"><path d="${d}" fill="url(#${id}g)"/><g clip-path="url(#${id}c)"><path d="M-10 0H210V74L-10 118Z" fill="#fff" opacity=".17"/></g></g><text x="99" y="148" text-anchor="middle" font-family="Big" font-style="italic" font-weight="900" font-size="132" fill="${c[1]}" opacity=".7"></text><text x="95" y="143" text-anchor="middle" font-family="Big" font-style="italic" font-weight="900" font-size="132" fill="#fff"></text>`);
+  const n = [...p.name.replace(/[^\p{L}\p{N}]/gu, '')][0] || '?'; for (const t of e.querySelectorAll('text')) t.textContent = n.toUpperCase();
+  e.classList.add('crest'); e.style.width = e.style.height = px + 'px'; return e;
+}
+function tags() {
+  const t = {}, used = {};
+  for (const p of S.players) { const n = [...p.name.replace(/[^\p{L}\p{N}]/gu, '')]; let a = (n.slice(0, 3).join('') || p.name.slice(0, 2)).toUpperCase(); for (let i = n.length - 1; used[a] && i > 2; i--) a = (n[0] + n[1] + n[i]).toUpperCase(); used[a] = 1; t[p.id] = a; }
+  return t;
+}
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+/// Runs an entrance once, the moment something new appears.
+function enter(id, cls) { const e = $(id); e.classList.remove(cls); void e.offsetWidth; e.classList.add(cls); }
+function party(colors) {
+  if (calm.matches) return; const c = h('canvas', { id: 'fx', width: innerWidth, height: innerHeight }), x = c.getContext('2d'); document.body.append(c);
+  let bits = Array.from({ length: 110 }, (_, i) => ({ x: innerWidth * (i % 2), y: innerHeight * .75, vx: (i % 2 ? -1 : 1) * (2 + Math.random() * 7), vy: -7 - Math.random() * 11, a: Math.random() * 6, w: (Math.random() - .5) * .3, s: 4 + Math.random() * 4, c: colors[i % colors.length] }));
+  (function go() { x.clearRect(0, 0, c.width, c.height); bits = bits.filter(b => b.y < innerHeight + 20); for (const b of bits) { b.vy += .22; b.vx *= .985; b.vy *= .985; b.x += b.vx; b.y += b.vy; b.a += b.w; x.save(); x.translate(b.x, b.y); x.rotate(b.a); x.scale(1, Math.cos(b.a * 2)); x.fillStyle = b.c; x.fillRect(-b.s, -b.s / 2, b.s * 2, b.s); x.restore(); } bits.length ? requestAnimationFrame(go) : c.remove(); })();
+}
+function takeover(p) {
+  if (calm.matches) return; const t = h('div', { id: 'takeover', style: paint(p) }, h('div.p', { style: 'background:linear-gradient(180deg,#F8E7BF,#C9A25C)' }), h('div.p', { style: 'background:var(--d);animation-delay:.05s' }), h('div.p', { style: 'background:linear-gradient(180deg,rgba(255,255,255,.18),transparent 45%,rgba(0,0,0,.25)),var(--c);animation-delay:.1s' }), h('div.x', {}, crest(p, 170)), h('div.x.big.up', { style: 'font-size:76px;font-style:italic;animation-delay:.08s' }, 'You\u2019re', h('br'), 'on the clock'));
+  document.body.append(t); setTimeout(() => t.remove(), 1500);
+}
 const paint = p => p ? `--c:${p.paint[0]};--d:${p.paint[1]};--l:${p.paint[2]};--i:${p.paint[3]}` : '';
 const set = (id, t) => { if ($(id).textContent !== t) $(id).textContent = t; }, vis = (id, on) => { $(id).hidden = !on; };
 const minus = g => g ? g.replace('-', '\u2212') : '', nth = n => n + (['th', 'st', 'nd', 'rd'][n % 100 > 10 && n % 100 < 14 ? 0 : n % 10] || 'th');
@@ -244,9 +293,9 @@ function render() {
     if (!$('name').value && store.get('dn-name') && document.activeElement !== $('name')) $('name').value = store.get('dn-name');
   }
   if (lobby && my) {
-    $('rname').style.cssText = paint(my); set('rname', my.name);
+    $('rcardme').style.cssText = 'display:flex;align-items:center;gap:18px;' + paint(my); set('rname', my.name); draw('rcrest', [my.name, my.color], () => crest(my, 92));
     draw('swatches', [my.color, S.players.map(p => p.color)], () => S.colors.map((c, i) => h('button' + (i === my.color ? '.on' : ''), { style: `--c:${c}`, 'aria-label': `Color ${i + 1}`, disabled: i !== my.color && S.players.some(p => p.color === i), on: () => { buzz('tap'); send({ t: 'color', c: i }); } })));
-    draw('who', S.players.map(p => [p.name, p.color]), () => S.players.map(p => h('div', { style: paint(p) }, p.name)));
+    draw('who', S.players.map(p => [p.name, p.color]), () => S.players.map(p => h('div', { style: paint(p) + ';display:flex;align-items:center;gap:8px;padding-left:8px' }, crest(p, 30), p.name)));
     set('rtopic', S.topic || 'Not picked yet'); set('rwait', S.topic ? `${S.rounds} rounds, ${S.clock ? S.clock + ' seconds a pick' : 'no clock'}. Get a head start on your list while you wait.` : 'The draft starts from the host\u2019s phone.');
   }
   // The pick box lives in one place, so moving it from the lobby to the draft keeps what you typed.
@@ -262,13 +311,15 @@ function render() {
   // Watching, or hosting without drafting: what's happening now, with the board under it.
   vis('tabs', !spectating); $('t1').setAttribute('aria-pressed', tab === 1); $('t2').setAttribute('aria-pressed', tab === 2);
   $('play').hidden = !spectating && tab !== 1; vis('board', spectating || tab === 2); $('play').style.flex = spectating ? 'none' : '';
-  if (m && !wasMine) { wasMine = true; mineAt = performance.now(); sure = null; tab = 1; buzz('turn'); scrollTo(0, 0); $('play').scrollTop = 0; return render(); }
+  if (m && !wasMine) { wasMine = true; mineAt = performance.now(); sure = null; tab = 1; buzz('turn'); takeover(my); scrollTo(0, 0); $('play').scrollTop = 0; return render(); }
   if (!m) wasMine = false;
 
-  const strip = show === 'draft' && !m || show === 'none'; vis('strip', strip);
+  const strip = show === 'draft' && !m || show === 'none'; vis('strip', strip); vis('track', strip && S.next.length > 0);
   if (strip) {
     const up = p === 'clock' ? P(S.up) : null, wait = S.next.find(n => n.p === S.you), away = p === 'order' || p === 'round' ? (wait ? wait.i - S.cur : null) : wait ? wait.i - S.cur : null;
     $('strip').style.cssText = paint(up || (p === 'order' && my)) ;
+    draw('screst', up ? [up.name, up.color] : 0, () => up ? crest(up, 48) : '');
+    const t = tags(); draw('track', [S.next, t, S.you], () => ['Next', ...S.next.map(n => h('span.tag' + (n.p === S.you ? '.mineup' : ''), { style: paint(P(n.p)) }, t[n.p]))]);
     set('sb', S.paused ? 'Paused' : up ? `${up.name} is on the clock` : p === 'order' ? (my ? `You pick ${nth(S.order.indexOf(S.you) + 1)}` : 'Here\u2019s the order') : `End of round ${S.cur / S.order.length}`);
     set('ss', !my ? `Pick ${S.cur + 1} of ${S.total}` : p === 'order' ? S.topic : away == null ? next() : away <= 1 ? 'You\u2019re up next' : `Your turn in ${away} picks`);
   }
@@ -276,23 +327,25 @@ function render() {
   if (m) { set('cs', `Round ${Math.floor(S.cur / S.order.length) + 1}, pick ${S.cur + 1}`); if (S.paused) set('ct', 'Paused'); else set('ct', 'You\u2019re on the clock'); }
 
   if (rev) {
-    const w = P(k.p); $('rcard').style.cssText = paint(w);
+    const w = P(k.p); $('rcard').style.cssText = paint(w); draw('vcrest', [w.name, w.color], () => crest(w, 60));
     set('rwho', k.p === S.you ? 'Your pick' : `${w.name}\u2019s pick`); set('rpick', `Round ${Math.floor(S.cur / S.order.length) + 1}, pick ${S.cur + 1}`);
     draw('grades', [S.cur, S.mark], () => [...'ABCDF'].map((g, i) => h('button' + (S.mark === 4 - i ? '.on' : ''), { 'aria-pressed': S.mark === 4 - i, on: () => { S.mark = 4 - i; buzz('tap'); send({ t: 'grade', i: S.cur, g: 4 - i }); render(); } }, g)));
   }
   if (show === 'vote') {
     set('vs', S.vote ? `${S.voted} of ${S.players.length} votes are in. You can still change yours.` : S.grades ? 'You can\u2019t vote for yourself. Ties go to the better draft grade.' : 'You can\u2019t vote for yourself.');
-    draw('votes', [S.vote, S.picks.map(k => k.text)], () => S.order.filter(id => id !== S.you).map(id => h('button' + (S.vote === id ? '.on' : ''), { style: paint(P(id)), 'aria-pressed': S.vote === id, on: () => { S.vote = id; buzz('tap'); send({ t: 'vote', id }); render(); } }, h('span.r', {}, P(id).name, h('span', {}, minus(P(id).grade))), h('p', {}, S.picks.filter(k => k.p === id && k.text).map(k => k.text).join(', ') || 'No picks'))));
+    draw('votes', [S.vote, S.picks.map(k => k.text)], () => S.order.filter(id => id !== S.you).map(id => h('button' + (S.vote === id ? '.on' : ''), { style: paint(P(id)), 'aria-pressed': S.vote === id, on: () => { S.vote = id; buzz('tap'); send({ t: 'vote', id }); render(); } }, h('span.r', {}, h('span', { style: 'display:flex;align-items:center;gap:12px;min-width:0' }, crest(P(id), 50), P(id).name), h('span', {}, minus(P(id).grade))), h('p', {}, S.picks.filter(k => k.p === id && k.text).map(k => k.text).join(', ') || 'No picks'))));
   }
   if (show === 'end') {
     const w = S.winners.map(P), won = S.winners.includes(S.you); $('ecard').style.cssText = `padding:calc(env(safe-area-inset-top) + 30px) 20px 30px;${paint(w[0])}`;
     const tot = S.players.reduce((a, b) => a + (b.votes || 0), 0);
-    set('et', !w.length ? 'That\u2019s a wrap' : w.length > 1 ? 'Co-champions' : 'Draft champion'); set('en', w.length ? w.map(x => x.name).join(' & ') : 'Draft complete');
+    const counting = gone() < (S.tally || 0) + 400; vis('es', !counting); vis('ecrest', !counting && w.length > 0); if (counting) $('ecard').style.cssText = 'padding:calc(env(safe-area-inset-top) + 30px) 20px 30px;';
+    if (!counting) draw('ecrest', w.map(x => [x.name, x.color]), () => h('div', { style: 'display:flex;gap:12px' }, w.map(x => crest(x, 132))));
+    set('et', counting ? 'Counting votes' : !w.length ? 'That\u2019s a wrap' : w.length > 1 ? 'Co-champions' : 'Draft champion'); set('en', counting ? 'The votes are in' : w.length ? w.map(x => x.name).join(' & ') : 'Draft complete');
     set('es', w.length ? (won ? 'That\u2019s you. ' : '') + [tot && `${w[0].votes} of ${tot} ${tot > 1 ? 'votes' : 'vote'}`, w[0].grade && `draft grade ${minus(w[0].grade)}`].filter(Boolean).join(', ') : 'Every pick is on the board.');
-    set('ew', S.host ? '' : 'The next draft starts from the host\u2019s phone. Keep this page open.');
+    set('ew', counting ? (S.tv ? 'Eyes on the TV.' : '') : S.host ? '' : 'The next draft starts from the host\u2019s phone. Keep this page open.');
   }
-  const hidden = rev && gone() < S.suspense, waits = rev && left() > 2250;
-  draw('board', [hidden, waits, S.order, S.players.map(p => [p.name, p.color, p.grade]), S.picks.map(k => [k.text, k.grade])], () => S.order.map(id => h('div.team', { style: paint(P(id)) }, h('div.h', {}, P(id).name, h('span', {}, minus(P(id).grade))), S.picks.map((k, i) => k.p !== id || (hidden && i === S.cur) ? null : h('div.k', {}, h('span' + (k.text ? '' : '.mist'), {}, k.text || 'No pick'), k.grade && !(waits && i === S.cur) && h('b', {}, minus(k.grade)))))));
+  const hidden = rev && gone() < S.suspense, waits = rev && left() > S.gradeAt;
+  draw('board', [hidden, waits, S.order, S.players.map(p => [p.name, p.color, p.grade]), S.picks.map(k => [k.text, k.grade])], () => S.order.map(id => h('div.team', { style: paint(P(id)) }, h('div.h', {}, h('span', { style: 'display:flex;align-items:center;gap:10px;min-width:0' }, crest(P(id), 38), P(id).name), h('span', {}, minus(P(id).grade))), S.picks.map((k, i) => k.p !== id || (hidden && i === S.cur) ? null : h('div.k', {}, h('span' + (k.text ? '' : '.mist'), {}, k.text || 'No pick'), k.grade && !(waits && i === S.cur) && h('b', {}, minus(k.grade)))))));
 }
 function next() { for (let i = S.cur + (S.phase === 'clock' ? 1 : 0), n = 0; i < S.total; i++, n++) if (owner(i) === S.you) return `Your turn in ${n + (S.phase === 'clock' ? 1 : 0)} picks`; return 'You\u2019re done drafting'; }
 
@@ -347,17 +400,18 @@ let opened = null;
 function frame() {
   if (!S) return; const l = left();
   // The board waits for the same moments the TV does.
-  const beat = S.phase === 'reveal' && S.cur + (gone() < S.suspense ? 'a' : l > 2250 ? 'b' : 'c'); if (beat !== frame.beat) { frame.beat = beat; render(); }
+  const beat = S.phase === 'reveal' && S.cur + (gone() < S.suspense ? 'a' : l > S.gradeAt ? 'b' : 'c'); const beat2 = S.phase === 'champ' ? (gone() < (S.tally || 0) + 400 ? 'd' : 'e') : beat;
+  if (beat2 !== frame.beat) { const was = frame.beat; frame.beat = beat2; render(); if (beat2 === 'e' && was === 'd') { enter('ecrest', 'slam'); enter('en', 'rise'); if (S.winners.includes(S.you)) party(['#F8E7BF', '#E3C486', '#C9A25C', '#fff', P(S.you).paint[0]]); } }
   if (S.phase === 'clock') {
-    set('sn', l == null ? '' : secs(l)); set('cn', l == null ? '' : secs(l));
+    $('clock').classList.toggle('hot', l != null && l <= 10000 && !S.paused); set('sn', l == null ? '' : secs(l)); set('cn', l == null ? '' : secs(l));
     if (l != null) $('left').firstChild.style.transform = `scaleX(${Math.max(0, Math.min(1, l / (S.clock * 1000)))})`;
     if (mine() && l != null && l <= 120 && !S.paused && autoSent !== S.cur) { autoSent = S.cur; submit(true); }
   } else set('sn', '');
   if (S.phase === 'reveal' && me() || S.phase === 'reveal' && (watching || S.host)) {
-    const k = S.picks[S.cur], open = !k.text || gone() >= S.suspense + 250, own = k.p === S.you, done = l != null && l <= 2250, can = open && !own && k.text && S.grades && !done && me();
+    const k = S.picks[S.cur], open = !k.text || gone() >= S.suspense + 250, own = k.p === S.you, done = l != null && l <= S.gradeAt, can = open && !own && k.text && S.grades && !done && me();
     set('rtext', !k.text ? 'No pick' : open ? k.text : 'The pick is in');
-    if (opened !== S.cur + open) { opened = S.cur + open; size(); }
-    vis('grades', !!can); const fin = open && done && k.grade; vis('final', !!fin); if (fin) set('final', minus(k.grade));
+    if (opened !== S.cur + open) { opened = S.cur + open; size(); if (open) enter('rtext', 'rise'); }
+    vis('grades', !!can); const fin = open && done && k.grade; vis('final', !!fin); if (fin && $('final').dataset.i !== String(S.cur)) { $('final').dataset.i = S.cur; set('final', minus(k.grade)); enter('final', 'slam'); }
     set('gt', !k.text ? '' : !open ? '' : can ? 'Grade it' : fin ? 'The room says' : '');
     set('gs', !k.text ? (own ? 'The clock ran out. You can make this pick up any time.' : 'The clock ran out.') : !open ? (S.tv ? 'Eyes on the TV.' : '') : can ? (S.mark == null ? 'The pick gets the room\u2019s average.' : 'Got it. Waiting on everyone else.') : fin ? '' : own && S.grades ? 'The room is grading it.' : '');
   }
@@ -365,6 +419,7 @@ function frame() {
 function size() { const e = $('rtext'); let z = 92; do e.style.fontSize = z + 'px'; while ((e.scrollWidth > e.clientWidth || e.offsetHeight > 250) && (z -= 4) > 30); }
 setInterval(frame, 100);
 
+$('lock1').prepend(logo());
 window.DN = { state, reply(id, r) { const f = waiting[id]; delete waiting[id]; if (f) f(r); } };
 connect();
 </script>

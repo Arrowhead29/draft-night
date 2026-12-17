@@ -11,20 +11,31 @@ final class Booth: @unchecked Sendable {
     private var announcer: AVSpeechSynthesizer?
     private var voice: AVSpeechSynthesisVoice?
     private var ready = false
+    /// Goes up when the show moves on, so anything still waiting from before gets dropped.
+    private var cue = 0
 
-    private static let names = ["open", "onclock", "pickin", "reveal", "round", "vote", "champ", "join", "tick", "buzzer"]
+    private static let names = ["open", "onclock", "pickin", "reveal", "round", "vote", "champ", "join", "tick", "buzzer", "snap", "grade", "aplus", "roll", "count"]
 
     /// Gets everything ready before the first sound is needed.
     func warmUp() { queue.async { self.prepare() } }
 
     func play(_ events: [[String: Any]]) {
         for event in events {
+            if event["cut"] != nil {
+                queue.async { self.cue += 1 }
+                continue
+            }
             let wait = (event["after"] as? Double ?? 0) / 1000
             let sound = event["sound"] as? String
             let line = event["say"] as? String
-            queue.asyncAfter(deadline: .now() + wait) {
-                if let sound { self.play(sound) }
-                if let line { self.say(line) }
+            let time = DispatchTime.now() + wait
+            queue.async {
+                let cue = self.cue
+                self.queue.asyncAfter(deadline: time) {
+                    guard cue == self.cue else { return }
+                    if let sound { self.play(sound) }
+                    if let line { self.say(line) }
+                }
             }
         }
     }
@@ -48,6 +59,8 @@ final class Booth: @unchecked Sendable {
     private func play(_ name: String) {
         guard AppSettings.sounds else { return }
         prepare()
+        if name != "roll", name != "count" { players["roll"]?.setVolume(0, fadeDuration: 0.12) }
+        players[name]?.volume = 1
         players[name]?.currentTime = 0
         players[name]?.play()
     }
