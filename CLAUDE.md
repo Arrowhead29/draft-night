@@ -12,6 +12,7 @@ Native Swift (SwiftUI, with UIKit where it's needed), iOS 17 and later, no third
   - `Keyboard.swift`: `.keyboardDismissButton()`. Put it in every NavigationStack with a text field, sheets included.
   - `Haptics.swift`: `Haptics.shared.play(.click)`.
   - `Duo.swift`: `DuoPanes` for two panes either side of the fold, and `.onDuoHinge`.
+  - `Broadcast.swift`: the broadcast look for native screens: `Font.broadcast`, `GoldTab`, `ShowLogo`, `Crest`, `StudioBackdrop` and `AirButtonStyle`.
   - `TVDisplay.swift`: `TVDisplay.shared.show { … }` puts any view on a connected TV.
 - `DraftNight/Game/`: the draft.
   - `rules.js.txt` is every rule of the game, in plain JavaScript with no idea about screens or networks. The app runs it with JavaScriptCore and `Tools/` runs it with Node, so whole games can be tested without a Mac. It's `.txt` because Xcode may leave `.js` files out of the app.
@@ -37,13 +38,26 @@ An app that talks to other devices on the Wi-Fi needs `NSLocalNetworkUsageDescri
 ## How the draft works
 
 - `lobby` → `order` → (`clock` → `reveal`) for every pick, with a `round` board between rounds → `vote` → `champ`. The times are at the top of `rules.js.txt`.
+- A new draft is **4 rounds with 45 seconds a pick**. Kyle chose both.
 - **Picks** are typed, or tapped from your list or the best available. The same words again are blocked (`alike` ignores case, plurals, accents, "the"). Close ones, like a typo or one inside the other, ask first. Numbers have to match, so Toy Story 2 and Toy Story 3 are different.
 - **When the clock runs out:** whatever's half typed, then the top of your list, then the best available, and otherwise no pick, which can be made up any time before the vote ends.
 - **Grades** are the room's average, A to F. Everyone giving an A makes it an A+. The vote decides the champion, and draft grade breaks ties. Two people skip the vote.
 - **Joining:** each phone makes up a secret key and keeps it. Someone who loses theirs taps their name to take their seat back, but only once their old page is gone.
 - Every screen gets its whole view again after each change (`Draft.view`), so there's nothing to keep in step. Never put another person's list or key in a view.
 
+## The broadcast
+
+- `tv.html` is layers, back to front: the moving studio, the scene, the pick tracker, the wipe, confetti, the bottom line, and the pause card. `pick()` says which scene belongs to this moment, and the loop wipes to it when that changes.
+- Some phases have two scenes: the show open before the draft order, the draft grades after the round board, and the vote count before the champion.
+- **The times are shared.** The rules send them in the view (`openFor`, `slotFor`, `suspense`, `gradeAt`, `boardFor`, `countWait`, `countEach`, `tally`), and the same numbers time the sounds. Change them in the rules, never in a page.
+- The show open in `tv.html` lands on the hits in `open.m4a`. Change one and you have to change the other.
+- The crests are drawn three times, from the same eight shapes: `tv.html`, `phone.html` and `Broadcast.swift`. The shape goes with the color.
+- `{cut: true}` from the rules drops any sound or line still waiting, for when the host skips ahead.
+
 ## Things that bite
+
+- **Sizing text must use whole numbers.** `fit()` halves its way to a size, and with fractions it once looped forever and froze the TV with eight people in the room.
+- **Nothing moves forever on `phone.html`.** Friends' phones stay on this page all night, so motion is only for something that just happened.
 
 - **The iPhone plays every sound.** A web page nobody has touched stays silent on a real iPhone, so `tv.html` must never make any. The rules send events and `Booth.swift` plays them. Screen Mirroring carries them to the TV.
 - **Nothing slow on the main thread.** The rules, the server's answers and the clock all run there. Waking up audio took over ten seconds in a simulator and froze the draft, so `Booth` has its own queue.
@@ -58,8 +72,9 @@ An app that talks to other devices on the Wi-Fi needs `NSLocalNetworkUsageDescri
 
 - `node Tools/dev.mjs` runs it on a computer: phones at `localhost:8080`, TV at `/tv`.
 - `python3 Tools/play.py 5 3` plays a whole draft with real browsers: someone reloads, sleeps through a turn, comes back in a new browser and tries a pick that's taken. Add `--shots folder` for pictures and `--wide` for an open Duo.
+- `python3 Tools/film.py "Kyle,Jess,Marcus" "Best snacks" 4 folder` photographs every moment of the TV show. Film it with 2, 5 and 8 people, some with long names, after any change to `tv.html`.
 - Every push plays 3, 5 and 8 person drafts in WebKit against the app's real server, on a Mac runner.
-- `gh workflow run look.yml -R Arrowhead29/draft-night --ref main` plays a draft on the real app in a Duo and an iPad simulator, and replaces the pictures on the `pictures-duo` and `pictures-ipad` branches. It takes about 15 minutes.
+- `gh workflow run look.yml -R Arrowhead29/draft-night --ref main` plays a draft on the real app in a Duo and an iPad simulator, and replaces the pictures on the `pictures-duo` and `pictures-ipad` branches. It also films the TV in WebKit to `pictures-tv`. It takes about 15 minutes.
 - `python3 Tools/sounds.py` makes the sounds. `Booth` plays whatever `.m4a` has the same name.
 
 ## Building and shipping
