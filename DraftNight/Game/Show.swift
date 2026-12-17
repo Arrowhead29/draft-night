@@ -63,6 +63,9 @@ final class Show {
         topics = host.rules.topics
         host.changed = { [weak self] in MainActor.assumeIsolated { self?.refresh() } }
         host.happened = { [weak self] events in MainActor.assumeIsolated { self?.booth.play(events) } }
+        #if DEBUG
+        TestDoors.open(on: host)
+        #endif
         Pages.shared.phoneKey = seat
         Pages.shared.act = { [weak self] message in self?.act(message) ?? Data() }
         Pages.shared.current = { [weak self] page in self?.view(for: page) ?? "{}" }

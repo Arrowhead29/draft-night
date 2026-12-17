@@ -1,0 +1,54 @@
+name: Look
+
+# Runs the real app in a simulator, plays a draft on it and keeps the pictures:
+#   gh workflow run look.yml -R Arrowhead29/draft-night --ref main
+#   gh run download <id> -R Arrowhead29/draft-night
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  look:
+    runs-on: xcode-27
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+
+      - name: Build for the simulator
+        run: |
+          set -o pipefail
+          xcodebuild build -project DraftNight.xcodeproj -scheme DraftNight -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO 2>&1 | grep -E "error:|warning: .*DraftNight/|BUILD" || true
+          ls -d build/Build/Products/Debug-iphonesimulator/DraftNight.app
+
+      - name: Play and photograph
+        run: |
+          xcrun simctl list devicetypes | grep -E "iPhone|iPad Pro" | tail -20
+          for want in "iPhone Duo" "iPad Pro 11-inch"; do
+            type=$(xcrun simctl list devicetypes | grep -F "$want" | tail -1 | sed 's/.*(\(com[^)]*\)).*/\1/')
+            [ -n "$type" ] || type=$(xcrun simctl list devicetypes | grep iPhone | tail -1 | sed 's/.*(\(com[^)]*\)).*/\1/')
+            runtime=$(xcrun simctl list runtimes | grep iOS | tail -1 | awk '{print $NF}')
+            id=$(xcrun simctl create "Look" "$type" "$runtime"); echo "$want: $type on $runtime"
+            xcrun simctl boot "$id"; xcrun simctl bootstatus "$id" -b > /dev/null
+            xcrun simctl install "$id" build/Build/Products/Debug-iphonesimulator/DraftNight.app
+            xcrun simctl spawn "$id" defaults write app.draft-night.ios name Kyle
+            out="look/${want// /-}"; mkdir -p "$out"
+            SIMCTL_CHILD_DRAFT_TEST=1 xcrun simctl launch --console-pty "$id" app.draft-night.ios > "$out/console.txt" 2>&1 &
+            python3 Tools/look.py "$id" "$out" || { tail -50 "$out/console.txt"; failed=1; }
+            xcrun simctl shutdown "$id"
+          done
+          exit ${failed:-0}
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: look
+          path: look
+          retention-days: 7
