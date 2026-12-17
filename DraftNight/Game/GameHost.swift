@@ -71,7 +71,7 @@ final class GameHost {
     func tick() {
         rules.tick()
         ticks += 1
-        if ticks % 40 == 0 { server.ping() }
+        if ticks % 40 == 0 { if server.isListening { server.ping() } else { server.start() } }
         update()
     }
 

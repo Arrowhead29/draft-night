@@ -29,7 +29,8 @@ final class WebServer: @unchecked Sendable {
     private(set) var port: UInt16 = 0
 
     private let lock = NSLock()
-    private var listener: Int32 = -1
+    /// Signals when the thread that takes new phones has closed its socket and finished.
+    private var finished: DispatchSemaphore?
     private var run = 0
     private var lines: [Line] = []
 
@@ -83,20 +84,28 @@ final class WebServer: @unchecked Sendable {
 
     // MARK: Starting and stopping
 
-    /// Starts listening, or starts again: iOS quietly breaks the socket while the app is asleep.
+    /// False once iOS has broken the socket, which it does while the app is asleep.
+    var isListening: Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        return finished != nil
+    }
+
+    /// Starts listening, or starts again on the same port so nobody has to scan twice.
     @discardableResult
     func start() -> Bool {
         stop()
         let wanted = port == 0 ? Array(8080...8099) : [port] + Array(8080...8099)
         for candidate in wanted {
             guard let socket = Self.listen(on: candidate) else { continue }
+            let done = DispatchSemaphore(value: 0)
             lock.lock()
-            listener = socket
+            finished = done
             port = candidate
             run += 1
             let current = run
             lock.unlock()
-            let thread = Thread { [weak self] in self?.accept(on: socket, run: current) }
+            let thread = Thread { [weak self] in self?.accept(on: socket, run: current, done: done) }
             thread.name = "Draft Night web server"
             thread.start()
             return true
@@ -107,9 +116,12 @@ final class WebServer: @unchecked Sendable {
     func stop() {
         lock.lock()
         run += 1
-        listener = -1
+        let done = finished
+        finished = nil
         let open = lines
         lock.unlock()
+        // The port is only free again once the old socket is closed, a twentieth of a second at most.
+        _ = done?.wait(timeout: .now() + 1)
         for line in open { line.hangUp() }
     }
 
@@ -161,10 +173,10 @@ final class WebServer: @unchecked Sendable {
         return fd
     }
 
-    private func accept(on socket: Int32, run: Int) {
+    private func accept(on socket: Int32, run: Int, done: DispatchSemaphore) {
         while isCurrent(run) {
             var waiting = pollfd(fd: socket, events: Int16(POLLIN), revents: 0)
-            let ready = poll(&waiting, 1, 300)
+            let ready = poll(&waiting, 1, 50)
             guard ready > 0 else { continue }
             let fd = Darwin.accept(socket, nil, nil)
             guard fd >= 0 else {
@@ -181,6 +193,10 @@ final class WebServer: @unchecked Sendable {
             thread.start()
         }
         Darwin.close(socket)
+        lock.lock()
+        if finished === done { finished = nil }
+        lock.unlock()
+        done.signal()
     }
 
     // MARK: One request

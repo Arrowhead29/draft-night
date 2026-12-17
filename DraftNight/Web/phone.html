@@ -238,7 +238,7 @@ function render() {
   vis('join', start); vis('room', lobby && my); vis('play', play);
   document.body.classList.toggle('two', !!play);
   if (start) {
-    set('jtopic', S.topic ? `${lobby ? 'Tonight' : 'Now drafting'}: ${S.topic}` : 'Snake draft anything. The TV covers it.');
+    set('jtopic', S.topic ? `${lobby ? 'Tonight' : S.phase === 'champ' ? 'Just finished' : 'Now drafting'}: ${S.topic}` : 'Snake draft anything. The TV covers it.');
     vis('jform', lobby || S.phase === 'champ'); const seats = S.seats || []; vis('seats', seats.length > 0); vis('watch', !lobby);
     draw('seatlist', seats, () => seats.map(id => h('button', { style: paint(P(id)), on: async () => { const r = await send({ t: 'claim', id }); if (!r.ok) alert(r.why); } }, h('span.r', {}, P(id).name))));
     if (!$('name').value && store.get('dn-name') && document.activeElement !== $('name')) $('name').value = store.get('dn-name');
@@ -291,7 +291,8 @@ function render() {
     set('es', w.length ? (won ? 'That\u2019s you. ' : '') + [tot && `${w[0].votes} of ${tot} ${tot > 1 ? 'votes' : 'vote'}`, w[0].grade && `draft grade ${minus(w[0].grade)}`].filter(Boolean).join(', ') : 'Every pick is on the board.');
     set('ew', S.host ? '' : 'The next draft starts from the host\u2019s phone. Keep this page open.');
   }
-  draw('board', [S.order, S.players.map(p => [p.name, p.color, p.grade]), S.picks.map(k => [k.text, k.grade])], () => S.order.map(id => h('div.team', { style: paint(P(id)) }, h('div.h', {}, P(id).name, h('span', {}, minus(P(id).grade))), S.picks.map((k, i) => k.p !== id || (rev && i === S.cur && gone() < S.suspense) ? null : h('div.k', {}, h('span' + (k.text ? '' : '.mist'), {}, k.text || 'No pick'), k.grade && !(rev && i === S.cur && left() > 2250) && h('b', {}, minus(k.grade)))))));
+  const hidden = rev && gone() < S.suspense, waits = rev && left() > 2250;
+  draw('board', [hidden, waits, S.order, S.players.map(p => [p.name, p.color, p.grade]), S.picks.map(k => [k.text, k.grade])], () => S.order.map(id => h('div.team', { style: paint(P(id)) }, h('div.h', {}, P(id).name, h('span', {}, minus(P(id).grade))), S.picks.map((k, i) => k.p !== id || (hidden && i === S.cur) ? null : h('div.k', {}, h('span' + (k.text ? '' : '.mist'), {}, k.text || 'No pick'), k.grade && !(waits && i === S.cur) && h('b', {}, minus(k.grade)))))));
 }
 function next() { for (let i = S.cur + (S.phase === 'clock' ? 1 : 0), n = 0; i < S.total; i++, n++) if (owner(i) === S.you) return `Your turn in ${n + (S.phase === 'clock' ? 1 : 0)} picks`; return 'You\u2019re done drafting'; }
 
@@ -345,6 +346,8 @@ $('t1').onclick = () => { tab = 1; render(); scrollTo(0, 0); }; $('t2').onclick 
 let opened = null;
 function frame() {
   if (!S) return; const l = left();
+  // The board waits for the same moments the TV does.
+  const beat = S.phase === 'reveal' && S.cur + (gone() < S.suspense ? 'a' : l > 2250 ? 'b' : 'c'); if (beat !== frame.beat) { frame.beat = beat; render(); }
   if (S.phase === 'clock') {
     set('sn', l == null ? '' : secs(l)); set('cn', l == null ? '' : secs(l));
     if (l != null) $('left').firstChild.style.transform = `scaleX(${Math.max(0, Math.min(1, l / (S.clock * 1000)))})`;
