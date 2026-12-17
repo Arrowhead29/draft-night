@@ -1,0 +1,2 @@
+2026-12-17 08:42:14.169 DraftNight[9403:34456] The filter 'CIPortraitEffectSpillCorrection' is not implemented in the bundle at /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.VRkafW/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/CoreImage/PortraitFilters.cifilter.
+IOSurfaceClientSetSurfaceNotify failed e00002c7
