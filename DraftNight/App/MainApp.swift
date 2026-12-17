@@ -34,8 +34,12 @@ enum AppInfo {
 /// App-wide preferences. SettingsView binds to the same keys with @AppStorage.
 enum AppSettings {
     static let hapticsKey = "hapticsEnabled"
+    static let soundsKey = "soundsEnabled"
+    static let announcerKey = "announcerEnabled"
 
     static var haptics: Bool { bool(hapticsKey, default: true) }
+    static var sounds: Bool { bool(soundsKey, default: true) }
+    static var announcer: Bool { bool(announcerKey, default: true) }
 
     private static func bool(_ key: String, default value: Bool) -> Bool {
         UserDefaults.standard.object(forKey: key) as? Bool ?? value

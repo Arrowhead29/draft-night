@@ -1,71 +1,46 @@
 import SwiftUI
 
-/// Placeholder first screen. It shows the shared pieces working on a real phone, so the first
-/// TestFlight build proves the whole pipeline. Replace it with the app.
+/// The room until the draft starts, then this phone's own seat in it.
 struct HomeView: View {
-    @State private var showsSettings = false
-    @State private var note = ""
-    @State private var halfFolded: Bool?
-
-    private var tv: TVDisplay { .shared }
+    @Environment(\.scenePhase) private var scenePhase
+    private var show: Show { .shared }
 
     var body: some View {
-        DuoPanes {
-            NavigationStack {
-                list
-                    .navigationTitle(AppInfo.name)
-                    .keyboardDismissButton()
-                    .toolbar {
-                        ToolbarItem(placement: .primaryAction) {
-                            Button("Settings", systemImage: "gearshape") { showsSettings = true }
-                        }
-                    }
+        Group {
+            if show.draft.inRoom {
+                RoomView()
+            } else {
+                DraftRoomView()
             }
-        } detail: {
-            ContentUnavailableView("Second Pane", systemImage: "rectangle.split.2x1",
-                                   description: Text("Shown when there\u{2019}s room, like on an open iPhone Duo."))
         }
-        .onDuoHinge { halfFolded = $0 }
-        .sheet(isPresented: $showsSettings) { SettingsView() }
-        .onAppear { Haptics.shared.prepare() }
-    }
-
-    private var list: some View {
-        Form {
-            Section {
-                TextField("Type on the TV", text: $note)
-                    .onChange(of: note) { _, text in showOnTV(text) }
-                Button("Tap for a Click") { Haptics.shared.play(.click) }
-            }
-            Section("This Device") {
-                LabeledContent("TV", value: tv.isConnected ? "Connected" : "Not connected")
-                LabeledContent("Hinge", value: hingeText)
-                LabeledContent("Version", value: AppInfo.version)
+        .preferredColorScheme(.dark)
+        .onAppear {
+            show.open()
+            Haptics.shared.prepare()
+        }
+        .onChange(of: scenePhase) { _, phase in
+            // Opening Control Center to pick the TV only makes the app inactive, and the show goes on.
+            if phase == .background {
+                wasAway = true
+                show.close()
+            } else if phase == .active, wasAway {
+                wasAway = false
+                show.open()
             }
         }
     }
 
-    private var hingeText: String {
-        switch halfFolded {
-        case .some(true): return "Half folded"
-        case .some(false): return "Flat or closed"
-        case .none: return "None"
-        }
-    }
+    @State private var wasAway = false
+}
 
-    private func showOnTV(_ text: String) {
-        guard !text.isEmpty else {
-            tv.clear()
-            return
-        }
-        tv.show {
-            Text(text)
-                .font(.system(size: 80, weight: .bold, design: .rounded))
-                .foregroundStyle(.white)
-                .multilineTextAlignment(.center)
-                .padding(60)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(Color.accentColor.gradient)
-        }
+extension Color {
+    /// The studio behind everything.
+    static let studio = Color(hex: "#08222B")
+    static let studioPanel = Color(hex: "#0E3441")
+    static let gold = Color(hex: "#E6CB95")
+
+    init(hex: String) {
+        let value = UInt32(hex.dropFirst(), radix: 16) ?? 0
+        self.init(red: Double(value >> 16 & 255) / 255, green: Double(value >> 8 & 255) / 255, blue: Double(value & 255) / 255)
     }
 }
