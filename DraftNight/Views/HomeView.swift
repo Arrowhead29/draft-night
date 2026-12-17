@@ -13,6 +13,7 @@ struct HomeView: View {
                 DraftRoomView()
             }
         }
+        .tint(.gold)
         .preferredColorScheme(.dark)
         .onAppear {
             show.open()

@@ -75,80 +75,83 @@ struct RoomView: View {
 
     private func form(showsCode: Bool) -> some View {
         Form {
-            Section {
-                TextField("Best snacks, worst movies, anything", text: $topic, axis: .vertical)
-                    .font(.title3.weight(.semibold))
-                    .focused($field, equals: .topic)
-                    .submitLabel(.done)
-                    .onSubmit { field = nil }
-                Button("Browse Topics", systemImage: "list.bullet") {
-                    field = nil
-                    showsTopics = true
-                }
-            } header: {
-                Text("What are you drafting?")
-            }
-
-            Section {
-                Toggle("I\u{2019}m Drafting", isOn: $drafting)
-                if drafting {
-                    TextField("Your name", text: $name)
-                        .focused($field, equals: .name)
-                        .textContentType(.givenName)
+            Group {
+                Section {
+                    TextField("Best snacks, worst movies, anything", text: $topic, axis: .vertical)
+                        .font(.title3.weight(.semibold))
+                        .focused($field, equals: .topic)
                         .submitLabel(.done)
                         .onSubmit { field = nil }
-                        .onChange(of: name) { _, text in if text.count > 14 { name = String(text.prefix(14)) } }
-                    if let me = show.me { ColorRow(mine: me.color, players: draft.players) }
+                    Button("Browse Topics", systemImage: "list.bullet") {
+                        field = nil
+                        showsTopics = true
+                    }
+                } header: {
+                    Text("What are you drafting?")
                 }
-            } header: {
-                Text("You")
-            } footer: {
-                if let nameProblem, drafting { Text(nameProblem).foregroundStyle(.red) }
-            }
 
-            if showsCode {
-                Section("Invite") {
-                    InvitePane(codeSize: 190)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 8)
+                Section {
+                    Toggle("I\u{2019}m Drafting", isOn: $drafting)
+                    if drafting {
+                        TextField("Your name", text: $name)
+                            .focused($field, equals: .name)
+                            .textContentType(.givenName)
+                            .submitLabel(.done)
+                            .onSubmit { field = nil }
+                            .onChange(of: name) { _, text in if text.count > 14 { name = String(text.prefix(14)) } }
+                        if let me = show.me { ColorRow(mine: me.color, players: draft.players) }
+                    }
+                } header: {
+                    Text("You")
+                } footer: {
+                    if let nameProblem, drafting { Text(nameProblem).foregroundStyle(.red) }
                 }
-            }
 
-            Section {
-                if draft.players.isEmpty {
-                    Text("Nobody yet").foregroundStyle(.secondary)
+                if showsCode {
+                    Section("Invite") {
+                        InvitePane(codeSize: 190)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 8)
+                    }
                 }
-                ForEach(draft.players) { player in
-                    PlayerRow(player: player)
-                        .swipeActions {
-                            if player.host != true {
-                                Button("Remove", role: .destructive) { show.run(["t": "remove", "id": player.id]) }
+
+                Section {
+                    if draft.players.isEmpty {
+                        Text("Nobody yet").foregroundStyle(.secondary)
+                    }
+                    ForEach(draft.players) { player in
+                        PlayerRow(player: player)
+                            .swipeActions {
+                                if player.host != true {
+                                    Button("Remove", role: .destructive) { show.run(["t": "remove", "id": player.id]) }
+                                }
                             }
-                        }
+                    }
+                } header: {
+                    Text("In the Room (\(draft.players.count) of 8)")
                 }
-            } header: {
-                Text("In the Room (\(draft.players.count) of 8)")
-            }
 
-            Section("Draft") {
-                Picker("Rounds", selection: rounds) {
-                    Text("Auto (\(draft.setRounds == 0 ? draft.rounds : automaticRounds))").tag(0)
-                    ForEach(1...10, id: \.self) { Text("\($0)").tag($0) }
+                Section("Draft") {
+                    Picker("Rounds", selection: rounds) {
+                        Text("Auto (\(draft.setRounds == 0 ? draft.rounds : automaticRounds))").tag(0)
+                        ForEach(1...10, id: \.self) { Text("\($0)").tag($0) }
+                    }
+                    Picker("Time Per Pick", selection: clock) {
+                        ForEach([15, 30, 45, 60, 90], id: \.self) { Text("\($0) seconds").tag($0) }
+                        Text("No limit").tag(0)
+                    }
+                    Toggle("Room Grades Each Pick", isOn: grades)
                 }
-                Picker("Time Per Pick", selection: clock) {
-                    ForEach([15, 30, 45, 60, 90], id: \.self) { Text("\($0) seconds").tag($0) }
-                    Text("No limit").tag(0)
-                }
-                Toggle("Room Grades Each Pick", isOn: grades)
-            }
 
-            Section {
-                LabeledContent("TV", value: TVDisplay.shared.isConnected ? "Connected" : "Not connected")
-            } footer: {
-                if !TVDisplay.shared.isConnected {
-                    Text("Open Control Center, tap Screen Mirroring and pick your TV. It also works without one.")
+                Section {
+                    LabeledContent("TV", value: TVDisplay.shared.isConnected ? "Connected" : "Not connected")
+                } footer: {
+                    if !TVDisplay.shared.isConnected {
+                        Text("Open Control Center, tap Screen Mirroring and pick your TV. It also works without one.")
+                    }
                 }
             }
+            .listRowBackground(Color.studioPanel)
         }
         .scrollContentBackground(.hidden)
         .background(Color.studio)
@@ -191,10 +194,17 @@ struct RoomView: View {
                     .padding(.vertical, 8)
             }
             .prominentButtonStyle()
+            .tint(Color(hex: "#C92C19"))
             .disabled(missing != nil)
         }
         .padding(.horizontal, 20)
         .padding(.vertical, 10)
+        .background {
+            // Solid, so the button stays readable over the code, and soft at the top edge.
+            LinearGradient(stops: [.init(color: .studio.opacity(0), location: 0), .init(color: .studio, location: 0.22)], startPoint: .top, endPoint: .bottom)
+                .padding(.top, -14)
+                .ignoresSafeArea()
+        }
     }
 }
 
