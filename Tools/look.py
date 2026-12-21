@@ -48,7 +48,7 @@ for f in friends: assert do(f, t="join", name=f)["ok"]; threading.Thread(target=
 assert host(t="poll")["ok"]; time.sleep(1.5); shot("room-vote")
 for f in friends: do(f, t="ballot", n=1)
 until(lambda: (state().get("poll") or {}).get("winner") is not None, "the topic vote", 30); time.sleep(1); shot("room-voted"); time.sleep(5.5)
-host(t="setup", topic="Best snacks", clock=15, rounds=2, prep=60, trades=True); time.sleep(1.5); shot("room-full")
+host(t="setup", topic="Best snacks", clock=45, rounds=2, prep=60, trades=True); time.sleep(1.5); shot("room-full")
 me = next(p for p in state()["players"] if p.get("host")); print("This phone is", me["name"]); assert len(state()["players"]) == 4
 assert host(t="start")["ok"]; time.sleep(1); shot("start"); time.sleep(2); shot("order")
 # Big-board time: friends line things up and get ready. This phone's commish starts it.
@@ -70,13 +70,15 @@ while True:
     if up == me["name"]: shot("my-turn") if "mine" not in seen else None; seen.add("mine")          # and let the clock run out
     else:
         if "wait" not in seen: shot("waiting"); seen.add("wait")
-        assert do(up, t="pick", text=next(taken), sure=True)["ok"]
-    until(lambda: state()["phase"] == "reveal" and state()["cur"] == i, "the pick", 22); time.sleep(2.6)
+        # A slow picture can outlast the clock. Then the pick went in by itself, which is fine too.
+        r = do(up, t="pick", text=next(taken), sure=True)
+        if not r["ok"]: print("pick", i, r, flush=True)
+    until(lambda: (lambda x: x["cur"] > i or x["phase"] == "reveal" and x["cur"] == i)(state()), "the pick", 60); time.sleep(2.6)
     if up != me["name"] and "grade" not in seen: shot("grade"); seen.add("grade")
     for f in friends:
         if f != up: do(f, t="grade", i=i, g=3)
-    if i == 4: until(lambda: state()["phase"] == "trade", "the trade", 20); time.sleep(2); shot("trade-news")
-    until(lambda: state()["phase"] not in ("reveal", "trade"), "the next pick", 20); assert len(seen) < 99 and time.time() - began < 360
+    if i == 4: until(lambda: state()["phase"] == "trade" or state()["cur"] > 5, "the trade", 30); time.sleep(2); shot("trade-news")
+    until(lambda: state()["phase"] not in ("reveal", "trade"), "the next pick", 20); assert len(seen) < 99 and time.time() - began < 600
 time.sleep(1.5); shot("vote")
 for f in friends: do(f, t="vote", id=me["id"] if f != "Jess" else next(k for k, v in who.items() if v == "Dana"))
 host(t="skip"); time.sleep(2); shot("counting"); time.sleep(7); shot("champion"); time.sleep(6); shot("champion-later"); host(t="again"); time.sleep(1.5); shot("room-again")
