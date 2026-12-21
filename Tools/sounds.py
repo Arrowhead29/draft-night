@@ -68,11 +68,16 @@ SOUNDS = {
     "aplus": lambda: hall(mix(2.8, (0, hit(43, 1)), (0, chord("F3 C4 F4 A4 C5", 1.1, .7, .02, .6)), *[(.06 + i * .075, bell(n, 1.5, .55)) for i, n in enumerate("F5 A5 C6 F6 A6 C7".split())])),
     "roll": lambda: hall(mix(9.5, *[(i * .055, drum(96 + (i % 2) * 5, .3, min(.5, .1 + i * .0026) * (1 + .18 * (i % 3 == 0)))) for i in range(168)]), .3),
     "count": lambda: hall(mix(.9, (0, drum(58, .7, .9)), (0, bell("C6", .6, .5)), (0, chord("F3 C4", .18, .5, .01, .1))), .16, .7),
+    # Breaking news: three quick stabs, then the hit as the TV slams "Trade" down.
+    "trade": lambda: hall(mix(2.9, (0, sweep(.4)), (.3, chord("C4 G4 C5", .12, .95, .008, .05)), (.44, chord("C4 G4 C5", .12, .95, .008, .05)), (.58, chord("C#4 Ab4 C#5", .14, 1, .008, .06)), (.82, hit(45, 1.05)),
+                                 (.82, chord("F3 C4 F4 Ab4 C5", 1.4, .85, .02, .8)), (.82, brass("F2", 1.4, .02, 1.1, .8)), (1.5, bell("C6", .8, .45)), (1.64, bell("C6", .8, .35)))),
+    # Sniped: a crack, and a thud.
+    "snipe": lambda: hall(mix(1.3, (0, sweep(.28, False, .7)), (.24, np.repeat((band(R.standard_normal(int(.3 * SR)), 1800, 9000) * np.exp(-T(.3) * 48) * 1.4)[:, None], 2, 1)), (.24, drum(38, 1, 1)), (.24, chord("F#2 C3", .3, .7, .005, .2))), .2, .8),
     "join": lambda: hall(mix(.9, (0, bell("F5", .5, .5)), (.09, bell("C6", .7, .6))), .18, .6),
     "tick": lambda: mix(.16, (0, np.repeat((band(R.standard_normal(int(.16 * SR)), 1800, 5200) * np.exp(-T(.16) * 90) * 1.2 + np.sin(2 * np.pi * 1250 * T(.16)) * np.exp(-T(.16) * 60) * .5)[:, None], 2, 1))),
     "buzzer": lambda: hall(mix(1.2, (0, chord("F2 F#2 C3", .75, 1.3, .01, .08))), .12, .6),
 }
-PEAK = {"reveal": .92, "champ": .9, "open": .86, "onclock": .7, "pickin": .62, "round": .74, "vote": .66, "snap": .5, "grade": .7, "aplus": .82, "roll": .42, "count": .66, "join": .36, "tick": .4, "buzzer": .6}
+PEAK = {"reveal": .92, "champ": .9, "open": .86, "onclock": .7, "pickin": .62, "round": .74, "vote": .66, "snap": .5, "grade": .7, "aplus": .82, "roll": .42, "count": .66, "trade": .9, "snipe": .78, "join": .36, "tick": .4, "buzzer": .6}
 if __name__ == "__main__":
     for name, make in SOUNDS.items():
         if sys.argv[1:] and name not in sys.argv[1:]: continue

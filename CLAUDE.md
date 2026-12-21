@@ -37,11 +37,17 @@ An app that talks to other devices on the Wi-Fi needs `NSLocalNetworkUsageDescri
 
 ## How the draft works
 
-- `lobby` → `order` → (`clock` → `reveal`) for every pick, with a `round` board between rounds → `vote` → `champ`. The times are at the top of `rules.js.txt`.
+- `lobby` → `order` → `prep` → (`clock` → `reveal`) for every pick, with a `round` board between rounds and a `trade` break-in after any pick where a trade was agreed → `vote` → `champ`. `onward()` decides what comes after each pick. The times are at the top of `rules.js.txt`.
 - A new draft is **4 rounds with 45 seconds a pick**. Kyle chose both.
 - **Picks** are typed, or tapped from your list or the best available. The same words again are blocked (`alike` ignores case, plurals, accents, "the"). Close ones, like a typo or one inside the other, ask first. Numbers have to match, so Toy Story 2 and Toy Story 3 are different.
 - **When the clock runs out:** whatever's half typed, then the top of your list, then the best available, and otherwise no pick, which can be made up any time before the vote ends.
 - **Grades** are the room's average, A to F. Everyone giving an A makes it an A+. The vote decides the champion, and draft grade breaks ties. Two people skip the vote.
+- **The room's topic vote:** in the lobby, the commish can put three ready-made topics to a vote (`poll`). Topics already played tonight are left out. The winner becomes the topic, and the TV shows it for a few seconds.
+- **Big-board time** (`prep`) comes after the draft order, so everyone knows their spot. It's 2 minutes by default. When everyone taps Ready, it ends early, unless the commish chose "Until I start". Then only the commish starts it. A big board is the same list the clock falls back on.
+- **Sniped:** a pick that was the top of someone else's big board. Their phone says so, and the TV shows how many boards it was on, never whose.
+- **Positions** are off by default. Each ready-made topic in `topics.json` suggests four, and the commish can change them. There's one round per position, everyone fills each one once, and the picker chooses which. The clock puts an auto-pick in the first open position. The board's rows are positions instead of rounds.
+- **Trades** can be turned off. They're one pick for one pick, and with positions, for the same position. An offer waits until it's answered, and saying yes locks both picks. The swap happens when the TV breaks in after the current pick. A trade swaps what's in the two picks, grades and all, and the picks keep their place on the board. `via` says who a pick came from.
+- **Sharing:** at the end, `phone.html` draws the whole board as a picture (`picture()`). The app hands it to the share sheet. Friends' phones show it to press and hold, because sharing files needs https.
 - **Joining:** each phone makes up a secret key and keeps it. Someone who loses theirs taps their name to take their seat back, but only once their old page is gone.
 - Every screen gets its whole view again after each change (`Draft.view`), so there's nothing to keep in step. Never put another person's list or key in a view.
 
@@ -51,12 +57,13 @@ An app that talks to other devices on the Wi-Fi needs `NSLocalNetworkUsageDescri
 - Some phases have two scenes: the show open before the draft order, the draft grades after the round board, and the vote count before the champion.
 - **The times are shared.** The rules send them in the view (`openFor`, `slotFor`, `suspense`, `gradeAt`, `boardFor`, `countWait`, `countEach`, `tally`), and the same numbers time the sounds. Change them in the rules, never in a page.
 - The show open in `tv.html` lands on the hits in `open.m4a`. Change one and you have to change the other.
-- The crests are drawn three times, from the same eight shapes: `tv.html`, `phone.html` and `Broadcast.swift`. The shape goes with the color.
+- The crests are drawn four times, from the same eight shapes: `tv.html`, `phone.html` (twice, once for the board picture) and `Broadcast.swift`. The shape goes with the color.
 - `{cut: true}` from the rules drops any sound or line still waiting, for when the host skips ahead.
 
 ## Things that bite
 
 - **Sizing text must use whole numbers.** `fit()` halves its way to a size, and with fractions it once looped forever and froze the TV with eight people in the room.
+- **Newer fields in the host's view are optional in `DraftView`.** Swift's decoding fails on a missing key, and then the whole app stops updating.
 - **Nothing moves forever on `phone.html`.** Friends' phones stay on this page all night, so motion is only for something that just happened.
 
 - **The iPhone plays every sound.** A web page nobody has touched stays silent on a real iPhone, so `tv.html` must never make any. The rules send events and `Booth.swift` plays them. Screen Mirroring carries them to the TV.
@@ -71,7 +78,7 @@ An app that talks to other devices on the Wi-Fi needs `NSLocalNetworkUsageDescri
 ## Trying it
 
 - `node Tools/dev.mjs` runs it on a computer: phones at `localhost:8080`, TV at `/tv`.
-- `python3 Tools/play.py 5 3` plays a whole draft with real browsers: someone reloads, sleeps through a turn, comes back in a new browser and tries a pick that's taken. Add `--shots folder` for pictures and `--wide` for an open Duo.
+- `python3 Tools/play.py 5 3` plays a whole draft with real browsers. The room votes on a topic, everyone sets a big board and taps Ready, and someone reloads, sleeps through a turn, comes back in a new browser and tries a pick that's taken. With 4 or more people and 3 or more rounds, two of them trade on their phones. At the end, the winner makes the board picture. Add `--positions` for positions, `--shots folder` for pictures and `--wide` for an open Duo.
 - `python3 Tools/film.py "Kyle,Jess,Marcus" "Best snacks" 4 folder` photographs every moment of the TV show. Film it with 2, 5 and 8 people, some with long names, after any change to `tv.html`.
 - Every push plays 3, 5 and 8 person drafts in WebKit against the app's real server, on a Mac runner.
 - `gh workflow run look.yml -R Arrowhead29/draft-night --ref main` plays a draft on the real app in a Duo and an iPad simulator, and replaces the pictures on the `pictures-duo` and `pictures-ipad` branches. It also films the TV in WebKit to `pictures-tv`. It takes about 15 minutes.

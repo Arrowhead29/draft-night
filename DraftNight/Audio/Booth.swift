@@ -14,7 +14,7 @@ final class Booth: @unchecked Sendable {
     /// Goes up when the show moves on, so anything still waiting from before gets dropped.
     private var cue = 0
 
-    private static let names = ["open", "onclock", "pickin", "reveal", "round", "vote", "champ", "join", "tick", "buzzer", "snap", "grade", "aplus", "roll", "count"]
+    private static let names = ["open", "onclock", "pickin", "reveal", "round", "vote", "champ", "join", "tick", "buzzer", "snap", "grade", "aplus", "roll", "count", "trade", "snipe"]
 
     /// Gets everything ready before the first sound is needed.
     func warmUp() { queue.async { self.prepare() } }

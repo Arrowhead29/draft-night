@@ -134,9 +134,55 @@ section{display:flex;flex-direction:column}
   .two #tabs{display:none}
   .two #play{display:flex!important;flex-direction:column}
   .two #board{display:flex!important;border-left:2px solid var(--ink);padding-top:24px}
+  .two #deal{left:50%;bottom:0;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
 }
 #play{flex:1;display:flex;flex-direction:column}
-@media (prefers-reduced-motion:no-preference){.hot .n{animation:beat 1s infinite}@keyframes beat{0%{transform:scale(1.06)}40%{transform:none}}.slam{animation:slam .5s cubic-bezier(.2,1.25,.4,1)}@keyframes slam{from{transform:scale(2);opacity:0}}.rise{animation:rise .45s cubic-bezier(.16,1,.3,1)}@keyframes rise{from{transform:translateY(26px);opacity:0}}.pop{animation:pop .35s cubic-bezier(.2,1.2,.4,1)}@keyframes pop{from{transform:scale(1.25)}}}
+#play>*:not(#draft){flex-shrink:0}
+#rcard>div:first-child{margin-bottom:14px}
+/* Big-board time */
+#ready{display:flex;align-items:center;gap:14px;padding:12px 20px 14px;background:var(--ink);border-top:2px solid rgba(255,255,255,.06)}
+#ready p{flex:1;font-weight:600;line-height:1.25;font-size:16px}
+#ready button{flex:none;height:48px;padding:0 18px;background:linear-gradient(180deg,#fff,#E6ECEA);color:var(--ink);font-weight:800}
+#ready button.on{background:linear-gradient(180deg,#F8E7BF,#E3C486 46%,#C9A25C 54%,#EBD29E)}
+/* Positions */
+#slots{padding:16px 20px 0}
+.chips button.on{background:linear-gradient(180deg,#F8E7BF,#E3C486 46%,#C9A25C 54%,#EBD29E);color:var(--ink);box-shadow:none}
+.mine .chips button{background:rgba(0,0,0,.28);color:var(--i);box-shadow:inset 0 0 0 2px rgba(255,255,255,.28)}
+.mine .chips button.on{background:linear-gradient(180deg,#F8E7BF,#E3C486 46%,#C9A25C 54%,#EBD29E);color:var(--ink);box-shadow:none}
+.pos{font:900 17px/1 Big;color:var(--metal);text-transform:uppercase;min-width:74px;flex:none}
+.it .x i.pos{font-size:17px;min-width:74px}
+#rslot:not([hidden]){margin-top:auto}#rslot:not([hidden])+h1{margin-top:10px;padding-top:0}
+/* Sniped */
+#snipe{margin:16px 20px 0;padding:14px 16px;background:linear-gradient(180deg,#E5402B,#A81C10);font:900 30px/1 Big;text-transform:uppercase;box-shadow:0 10px 20px rgba(0,0,0,.3)}
+#snipe.them{background:var(--panel);color:var(--metal)}
+/* Trades */
+#deal{position:fixed;left:0;right:0;bottom:calc(56px + env(safe-area-inset-bottom));z-index:6;padding:14px 20px 16px;background:linear-gradient(180deg,#184A5B,#0B2C37);border-top:4px solid var(--metal);box-shadow:0 -14px 30px rgba(0,0,0,.4)}
+.solo #deal{bottom:0;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+#deal .dh{display:flex;align-items:center;gap:12px;font:900 28px/1 Big;text-transform:uppercase}
+#deal .dl{display:flex;gap:12px;align-items:baseline;margin-top:8px;font-weight:700}
+#deal .dl span{color:var(--mist);font-weight:600;min-width:72px;font-size:15px}
+#deal .db{display:flex;gap:8px;margin-top:12px}
+#deal .db button{flex:1;height:48px;font-weight:800;background:rgba(255,255,255,.1)}
+#deal .db button.yes{background:linear-gradient(180deg,#F8E7BF,#E3C486 46%,#C9A25C 54%,#EBD29E);color:var(--ink)}
+#deal p{margin-top:6px;font-weight:600;color:var(--mist)}
+.deal{background:var(--panel);padding:14px 16px;display:flex;flex-direction:column;gap:10px;border-top:4px solid var(--metal)}
+.deal .row{display:flex;gap:8px}.deal .row button{flex:1;height:46px;font-weight:800;background:rgba(255,255,255,.1)}
+.deal .row button.yes{background:var(--paper);color:var(--ink)}
+.trade{width:100%;height:50px;background:linear-gradient(180deg,#1A5163,#0E3441);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 0 0 2px rgba(230,203,149,.5);font-weight:800;color:var(--metal)}
+.team button.k{width:100%;text-align:left;box-shadow:inset 0 0 0 2px var(--metal)}
+.team .k .via{display:block;font-size:14px;font-weight:600;color:var(--mist)}
+.team.quiet{opacity:.4}
+/* The room's topic vote */
+#pollbox .votes button{--c:#15495A}
+#pollbox .votes button.win{outline:5px solid var(--metal);background:linear-gradient(180deg,#F8E7BF,#E3C486 46%,#C9A25C 54%,#EBD29E);color:var(--ink)}
+#pollbox .votes button.lose{opacity:.35}
+#pollbox .votes .r{font-size:34px}
+/* The board as a picture */
+#sheet{position:fixed;inset:0;z-index:10;background:rgba(3,14,18,.94);display:flex;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 16px);gap:14px;overflow:auto}
+#sheet img{width:100%;max-width:520px;box-shadow:0 20px 40px rgba(0,0,0,.5);-webkit-touch-callout:default;user-select:auto;-webkit-user-select:auto}
+#sheet p{font-weight:700;text-align:center}
+#sheet button{height:50px;padding:0 28px;background:var(--paper);color:var(--ink);font-weight:800;flex:none}
+@media (prefers-reduced-motion:no-preference){.shake{animation:shake .5s cubic-bezier(.3,1.6,.5,1)}@keyframes shake{0%{transform:scale(1.25) rotate(-3deg)}30%{transform:translateX(-10px)}55%{transform:translateX(8px)}80%{transform:translateX(-4px)}}#deal{animation:sheet .4s cubic-bezier(.16,1,.3,1)}@keyframes sheet{from{transform:translateY(100%)}}.hot .n{animation:beat 1s infinite}@keyframes beat{0%{transform:scale(1.06)}40%{transform:none}}.slam{animation:slam .5s cubic-bezier(.2,1.25,.4,1)}@keyframes slam{from{transform:scale(2);opacity:0}}.rise{animation:rise .45s cubic-bezier(.16,1,.3,1)}@keyframes rise{from{transform:translateY(26px);opacity:0}}.pop{animation:pop .35s cubic-bezier(.2,1.2,.4,1)}@keyframes pop{from{transform:scale(1.25)}}}
 </style>
 </head>
 <body>
@@ -160,33 +206,40 @@ section{display:flex;flex-direction:column}
     <div class="me flood rise" id="rcardme" style="display:flex;align-items:center;gap:18px"><div id="rcrest"></div><div class="big up" id="rname" style="min-width:0"></div></div>
     <div><span class="tab">Your color</span><div class="swatches" id="swatches" style="margin-top:10px"></div></div>
     <div><span class="tab">In the room</span><div class="who" id="who" style="margin-top:10px"></div></div>
-    <div><span class="tab">Tonight’s topic</span><h2 id="rtopic" style="font-size:46px;margin-top:8px"></h2><p class="mist" id="rwait" style="margin-top:10px"></p></div>
+    <div id="rtop"><span class="tab">Tonight’s topic</span><h2 id="rtopic" style="font-size:46px;margin-top:8px"></h2><p class="mist" id="rwait" style="margin-top:10px"></p></div>
+    <div id="pollbox" hidden><span class="tab" id="ptab"></span><div class="votes" id="poll"></div><p class="mist" id="pleft" style="margin-top:12px"></p></div>
     <div id="early"></div>
   </section>
 
   <div id="play" hidden>
     <header id="strip"><div id="screst"></div><div class="w"><b id="sb"></b><span id="ss"></span></div><div class="n" id="sn"></div></header>
     <div id="track"></div>
+    <div id="ready" hidden><p id="rt"></p><button id="rb" type="button"></button></div>
     <section id="draft">
       <div id="clock"><div class="t"><b id="ct">You’re on the clock</b><span id="cs"></span></div><div class="n gold" id="cn"></div></div>
       <div id="left"><div></div></div>
+      <div id="slots" hidden></div>
       <form id="box"><input id="pick" maxlength="60" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" aria-label="Your pick"><button id="send"></button></form>
       <p id="note" role="alert" hidden></p>
       <div id="under">
         <div id="owed" hidden></div>
+        <div id="roster" hidden></div>
         <div id="ideas"><span class="tab">Best available</span><div class="chips" id="chips"></div></div>
-        <div id="mylist"><div class="lab" style="align-items:center"><span class="tab" style="color:var(--ink);font-weight:900">Your list</span> <span>Only you see this</span></div><div class="list" id="list"></div></div>
+        <div id="mylist"><div class="lab" style="align-items:center"><span class="tab" style="color:var(--ink);font-weight:900">Your big board</span> <span>Only you see this</span></div><div class="list" id="list"></div></div>
       </div>
     </section>
     <section id="reveal">
-      <div class="card flood" id="rcard"><div style="display:flex;align-items:center;gap:14px"><div id="vcrest"></div><div style="font-weight:700;font-size:19px;line-height:1.25"><span id="rwho"></span><span id="rpick" style="display:block;font-weight:500;font-size:17px"></span></div></div><h1 id="rtext"></h1></div>
+      <div class="card flood" id="rcard"><div style="display:flex;align-items:center;gap:14px"><div id="vcrest"></div><div style="font-weight:700;font-size:19px;line-height:1.25"><span id="rwho"></span><span id="rpick" style="display:block;font-weight:500;font-size:17px"></span></div></div><span class="tab" id="rslot" hidden></span><h1 id="rtext"></h1></div>
+      <div id="snipe" role="status" hidden></div>
       <div class="pad" style="padding-top:24px"><h2 id="gt" style="font-size:40px"></h2><div class="grades" id="grades"></div><div class="final gold" id="final" hidden></div><p class="mist" id="gs" style="margin-top:12px"></p></div>
     </section>
     <section id="vote" class="pad" style="padding-top:calc(env(safe-area-inset-top) + 26px);padding-bottom:28px"><h1 style="font-size:58px">Who had the best draft?</h1><p class="mist" id="vs" style="margin-top:12px"></p><div class="votes" id="votes"></div></section>
-    <section id="end"><div class="flood" id="ecard" style="padding:calc(env(safe-area-inset-top) + 30px) 20px 30px"><div id="ecrest" style="margin-bottom:16px"></div><span class="tab" style="font-size:32px;height:44px;padding:0 28px 1px 16px" id="et"></span><h1 class="up" id="en" style="font-size:92px;margin-top:8px"></h1><p id="es" style="margin-top:14px;font-weight:700;font-size:19px"></p></div><p class="mist pad" id="ew" style="padding-top:20px"></p></section>
+    <section id="end"><div class="flood" id="ecard" style="padding:calc(env(safe-area-inset-top) + 30px) 20px 30px"><div id="ecrest" style="margin-bottom:16px"></div><span class="tab" style="font-size:32px;height:44px;padding:0 28px 1px 16px" id="et"></span><h1 class="up" id="en" style="font-size:92px;margin-top:8px"></h1><p id="es" style="margin-top:14px;font-weight:700;font-size:19px"></p></div><p class="mist pad" id="ew" style="padding-top:20px"></p><div class="pad" style="padding-top:20px;padding-bottom:28px"><button class="go" id="share" type="button" hidden>Share the board</button></div></section>
   </div>
   <section id="board" hidden></section>
 </main>
+<aside id="deal" role="status" hidden></aside>
+<div id="sheet" hidden><p id="shnote"></p><img id="shimg" alt="The final board"><button id="shclose" type="button">Done</button></div>
 <nav id="tabs" hidden><button id="t1" aria-pressed="true">Draft</button><button id="t2" aria-pressed="false">Board</button></nav>
 
 <script>
@@ -278,6 +331,7 @@ addEventListener('touchend', stayAwake, { passive: true }); addEventListener('cl
 // ---- What to show
 
 let S = null, at = 0, tab = 1, watching = false, wasMine = false, mineAt = 0, sure = null, sending = false, autoSent = -1;
+let slotPick = null, dealing = null, seenNote = 0, noteUntil = 0, heardOffer = 0, snipedAt = -1;
 const P = id => S.players.find(p => p.id === id), me = () => S.you && P(S.you);
 const left = () => S.left == null ? null : S.paused ? S.left : S.left - (performance.now() - at), gone = () => S.paused ? S.gone : S.gone + performance.now() - at;
 const mine = () => S.phase === 'clock' && S.up === S.you, owner = i => { const n = S.order.length, r = Math.floor(i / n), c = i % n; return S.order[r % 2 ? n - 1 - c : c]; };
@@ -299,14 +353,19 @@ function render() {
     $('rcardme').style.cssText = 'display:flex;align-items:center;gap:18px;' + paint(my); set('rname', my.name); draw('rcrest', [my.name, my.color], () => crest(my, 92));
     draw('swatches', [my.color, S.players.map(p => p.color)], () => S.colors.map((c, i) => h('button' + (i === my.color ? '.on' : ''), { style: `--c:${c}`, 'aria-label': `Color ${i + 1}`, disabled: i !== my.color && S.players.some(p => p.color === i), on: () => { buzz('tap'); send({ t: 'color', c: i }); } })));
     draw('who', S.players.map(p => [p.name, p.color]), () => S.players.map(p => h('div', { style: paint(p) + ';display:flex;align-items:center;gap:8px;padding-left:8px' }, crest(p, 30), p.name)));
-    set('rtopic', S.topic || 'Not picked yet'); set('rwait', S.topic ? `${S.rounds} rounds, ${S.clock ? S.clock + ' seconds a pick' : 'no clock'}. Get a head start on your list while you wait.` : 'The draft starts from the host\u2019s phone.');
+    set('rtopic', S.topic || 'Not picked yet'); set('rwait', S.topic ? `${S.slots.length ? S.slots.length + ' positions' : S.rounds + ' rounds'}, ${S.clock ? S.clock + ' seconds a pick' : 'no clock'}. Get a head start on your big board while you wait.` : 'The draft starts from the host\u2019s phone.');
+    const poll = S.poll; vis('pollbox', !!poll); vis('rtop', !poll);
+    if (poll) {
+      const done = poll.winner != null; set('ptab', done ? 'Tonight\u2019s topic' : 'Vote for the topic');
+      draw('poll', [poll.id, poll.mine, poll.winner, poll.counts], () => poll.options.map((o, i) => h('button' + (done ? (poll.winner === i ? '.win.slam' : '.lose') : poll.mine === i ? '.on' : ''), { type: 'button', 'aria-pressed': poll.mine === i, disabled: done, on: () => { buzz('tap'); S.poll.mine = i; send({ t: 'ballot', n: i }); render(); } }, h('span.r', {}, h('span', {}, o), h('span', {}, poll.counts[i] || '')))));
+    }
   }
   // The pick box lives in one place, so moving it from the lobby to the draft keeps what you typed.
   const home = lobby ? $('early') : $('draft'); vis('early', lobby && !!S.topic);
   if ($('box').parentNode !== home) { if (lobby) home.append($('box'), $('note'), $('under')); else home.append($('box'), $('note'), $('under')); }
   if (!lobby) $('early').replaceChildren();
   if (my) composer(my);
-  if (!play) { vis('tabs', false); vis('board', false); return; }
+  if (!play) { vis('tabs', false); vis('board', false); vis('deal', false); return; }
 
   const p = S.phase, rev = p === 'reveal', m = mine(), k = rev && S.picks[S.cur];
   const spectating = !my, show = spectating ? (p === 'champ' ? 'end' : p === 'reveal' ? 'reveal' : 'none') : rev ? 'reveal' : p === 'vote' ? 'vote' : p === 'champ' ? 'end' : 'draft';
@@ -320,18 +379,28 @@ function render() {
   const strip = show === 'draft' && !m || show === 'none'; vis('strip', strip); vis('track', strip && S.next.length > 0);
   if (strip) {
     const up = p === 'clock' ? P(S.up) : null, wait = S.next.find(n => n.p === S.you), away = p === 'order' || p === 'round' ? (wait ? wait.i - S.cur : null) : wait ? wait.i - S.cur : null;
-    $('strip').style.cssText = paint(up || (p === 'order' && my)) ;
+    $('strip').style.cssText = paint(up || ((p === 'order' || p === 'prep') && my));
+    const set_ = S.players.filter(x => x.on), ready = `${set_.filter(x => x.ready).length} of ${set_.length} ready`;
     draw('screst', up ? [up.name, up.color] : 0, () => up ? crest(up, 48) : '');
     const t = tags(); draw('track', [S.next, t, S.you], () => ['Next', ...S.next.map(n => h('span.tag' + (n.p === S.you ? '.mineup' : ''), { style: paint(P(n.p)) }, t[n.p]))]);
-    set('sb', S.paused ? 'Paused' : up ? `${up.name} is on the clock` : p === 'order' ? (my ? `You pick ${nth(S.order.indexOf(S.you) + 1)}` : 'Here\u2019s the order') : `End of round ${S.cur / S.order.length}`);
-    set('ss', !my ? `Pick ${S.cur + 1} of ${S.total}` : p === 'order' ? S.topic : away == null ? next() : away <= 1 ? 'You\u2019re up next' : `Your turn in ${away} picks`);
+    set('sb', S.paused ? 'Paused' : up ? `${up.name} is on the clock` : p === 'order' ? (my ? `You pick ${nth(S.order.indexOf(S.you) + 1)}` : 'Here\u2019s the order') : p === 'prep' ? 'Big board time' : p === 'trade' ? 'Breaking: a trade' : `End of round ${S.cur / S.order.length}`);
+    set('ss', p === 'prep' ? (my ? `You pick ${nth(S.order.indexOf(S.you) + 1)}. ${ready}.` : ready) : p === 'trade' && S.deal ? `${P(S.deal.from).name} and ${P(S.deal.to).name}` : !my ? `Pick ${S.cur + 1} of ${S.total}` : p === 'order' ? S.topic : away == null ? next() : away <= 1 ? 'You\u2019re up next' : `Your turn in ${away} picks`);
+    vis('ready', p === 'prep' && !!my);
+    if (p === 'prep' && my) {
+      const n = set_.filter(x => x.ready).length;
+      set('rt', S.prep < 0 ? (S.host ? (n === set_.length ? 'Everyone\u2019s ready. Tap Start at the top.' : `${ready}. Tap Start at the top when you\u2019re set.`) : `${ready}. The commish starts the draft.`) : S.ready ? `You\u2019re set. ${ready}.` : 'Line up what you want, then tap Ready.');
+      set('rb', S.ready ? 'Ready' : 'I\u2019m ready'); $('rb').className = S.ready ? 'on' : ''; $('rb').setAttribute('aria-pressed', !!S.ready);
+    }
   }
   vis('clock', m); vis('left', m && S.left != null); $('draft').className = m ? 'mine flood' : ''; $('draft').style.cssText = m ? paint(my) : '';
   if (m) { set('cs', `Round ${Math.floor(S.cur / S.order.length) + 1}, pick ${S.cur + 1}`); if (S.paused) set('ct', 'Paused'); else set('ct', 'You\u2019re on the clock'); }
+  const open = S.open || []; if (!open.includes(slotPick)) slotPick = open.length ? open[0] : null; vis('slots', m && S.slots.length > 0);
+  if (m && S.slots.length) draw('slots', [open, slotPick], () => [h('div.lab', {}, open.length > 1 ? 'Which position?' : 'Your last position'), h('div.chips', {}, open.map(i => h('button' + (i === slotPick ? '.on' : ''), { type: 'button', 'aria-pressed': i === slotPick, on: () => { buzz('tap'); slotPick = i; render(); } }, S.slots[i])))]);
 
   if (rev) {
     const w = P(k.p); $('rcard').style.cssText = paint(w); draw('vcrest', [w.name, w.color], () => crest(w, 60));
     set('rwho', k.p === S.you ? 'Your pick' : `${w.name}\u2019s pick`); set('rpick', `Round ${Math.floor(S.cur / S.order.length) + 1}, pick ${S.cur + 1}`);
+    vis('rslot', k.slot != null); if (k.slot != null) set('rslot', S.slots[k.slot]);
     draw('grades', [S.cur, S.mark], () => [...'ABCDF'].map((g, i) => h('button' + (S.mark === 4 - i ? '.on' : ''), { 'aria-pressed': S.mark === 4 - i, on: () => { S.mark = 4 - i; buzz('tap'); send({ t: 'grade', i: S.cur, g: 4 - i }); render(); } }, g)));
   }
   if (show === 'vote') {
@@ -346,16 +415,60 @@ function render() {
     set('et', counting ? 'Counting votes' : !w.length ? 'That\u2019s a wrap' : w.length > 1 ? 'Co-champions' : 'Draft champion'); set('en', counting ? 'The votes are in' : w.length ? w.map(x => x.name).join(' & ') : 'Draft complete');
     set('es', w.length ? (won ? 'That\u2019s you. ' : '') + [tot && `${w[0].votes} of ${tot} ${tot > 1 ? 'votes' : 'vote'}`, w[0].grade && `draft grade ${minus(w[0].grade)}`].filter(Boolean).join(', ') : 'Every pick is on the board.');
     set('ew', counting ? (S.tv ? 'Eyes on the TV.' : '') : S.host ? '' : 'The next draft starts from the host\u2019s phone. Keep this page open.');
+    vis('share', !counting);
   }
   const hidden = rev && gone() < S.suspense, waits = rev && left() > S.gradeAt;
-  draw('board', [hidden, waits, S.order, S.players.map(p => [p.name, p.color, p.grade]), S.picks.map(k => [k.text, k.grade])], () => S.order.map(id => h('div.team', { style: paint(P(id)) }, h('div.h', {}, h('span', { style: 'display:flex;align-items:center;gap:10px;min-width:0' }, crest(P(id), 38), P(id).name), h('span', {}, minus(P(id).grade))), S.picks.map((k, i) => k.p !== id || (hidden && i === S.cur) ? null : h('div.k', {}, h('span' + (k.text ? '' : '.mist'), {}, k.text || 'No pick'), k.grade && !(waits && i === S.cur) && h('b', {}, minus(k.grade)))))));
+  if (dealing && !(my && S.trades && S.trading)) dealing = null;
+  draw('board', [hidden, waits, S.order, S.players.map(p => [p.name, p.color, p.grade]), S.picks.map(k => [k.text, k.grade, k.slot, k.via]), dealing, S.trading, S.locked, S.cur], board);
+  deals();
+}
+const swappable = (i, id) => { const k = S.picks[i]; return !!k && !!k.text && k.p === id && i < S.cur && !(S.locked || []).includes(i); };
+/// Everyone's picks, and the way to make a trade.
+function board() {
+  const my = me(), rev = S.phase === 'reveal', hidden = rev && gone() < S.suspense, waits = rev && left() > S.gradeAt, slots = S.slots || [];
+  const can = my && S.trades && S.trading && S.picks.some((k, i) => swappable(i, S.you));
+  const want = dealing && dealing.get != null ? S.picks[dealing.get] : null, give = dealing && dealing.give != null ? S.picks[dealing.give] : null;
+  const top = !dealing ? (can ? h('button.trade', { type: 'button', on: () => { buzz('tap'); dealing = {}; render(); } }, 'Make a trade') : null)
+    : h('div.deal', {}, give ? [h('b', {}, `Offer ${P(want.p).name} your ${give.text} for their ${want.text}?`), h('div.row', {}, h('button', { type: 'button', on: () => { dealing.give = null; render(); } }, 'Back'), h('button.yes', { type: 'button', on: async () => { const d = dealing; dealing = null; render(); const r = await send({ t: 'offer', give: d.give, get: d.get }); if (!r.ok) alert(r.why); else buzz('tap'); } }, 'Send offer'))]
+      : [h('b', {}, want ? `What do you give for ${want.text}?` : 'Tap a pick you want.'), slots.length && want ? h('p.mist', {}, `Trades are for the same position: ${slots[want.slot]}.`) : null, h('div.row', {}, h('button', { type: 'button', on: () => { dealing = null; render(); } }, 'Cancel'))]);
+  const teams = S.order.map(id => {
+    const p = P(id), mine = id === S.you, stage = dealing && !give ? (want ? 'give' : 'get') : null;
+    const live = stage === 'get' ? !mine : stage === 'give' ? mine : true;
+    let rows = S.picks.map((k, i) => ({ k, i })).filter(x => x.k.p === id && !(hidden && x.i === S.cur));
+    if (slots.length) rows = slots.map((n, j) => rows.find(x => x.k.slot === j) || { k: null, j }).map((x, j) => ({ ...x, j }));
+    return h('div.team' + (stage && !live ? '.quiet' : ''), { style: paint(p) }, h('div.h', {}, h('span', { style: 'display:flex;align-items:center;gap:10px;min-width:0' }, crest(p, 38), p.name), h('span', {}, minus(p.grade))),
+      rows.map(({ k, i, j }) => {
+        const pick = stage === 'get' ? !mine && k && swappable(i, id) : stage === 'give' ? mine && k && swappable(i, id) && (!slots.length || k.slot === want.slot) : false;
+        const body = [h('span', { style: 'display:flex;gap:10px;align-items:baseline;min-width:0' }, slots.length ? h('i.pos', {}, slots[j]) : null, h('span' + (k && k.text ? '' : '.mist'), {}, k ? (k.text || 'No pick') + '' : 'Open', k && k.via ? h('span.via', {}, `via ${P(k.via).name}`) : null)), k && k.grade && !(waits && i === S.cur) && h('b', {}, minus(k.grade))];
+        return pick ? h('button.k', { type: 'button', on: () => { buzz('tap'); if (stage === 'get') dealing.get = i; else dealing.give = i; render(); } }, body) : h('div.k', {}, body);
+      }));
+  });
+  return [top, ...teams];
+}
+/// Trade offers, answers and news, over whatever screen is up.
+function deals() {
+  const my = me(), now = performance.now();
+  if (S.note && S.note.id !== seenNote) { seenNote = S.note.id; noteUntil = now + 6000; setTimeout(render, 6100); }
+  const on = my && S.trades && ['clock', 'reveal', 'round', 'trade', 'prep'].includes(S.phase) && !mine();
+  const inc = (S.offers || []).filter(o => o.to === S.you), out = (S.offers || []).find(o => o.from === S.you), agreed = (S.deals || [])[0];
+  if (inc[0] && inc[0].id !== heardOffer) { heardOffer = inc[0].id; buzz('turn'); }
+  const text = i => S.picks[i] ? S.picks[i].text : '';
+  const card = !on ? null : inc[0] ? ['in' + inc[0].id, () => { const o = inc[0]; return [h('div.dh', {}, crest(P(o.from), 40), `${P(o.from).name} wants to trade`), h('div.dl', {}, h('span', {}, 'You get'), h('b', {}, text(o.give))), h('div.dl', {}, h('span', {}, 'You give'), h('b', {}, text(o.get))),
+      h('div.db', {}, h('button', { type: 'button', on: () => { buzz('tap'); send({ t: 'answer', id: o.id, yes: false }); } }, 'No thanks'), h('button.yes', { type: 'button', on: async () => { buzz('tap'); const r = await send({ t: 'answer', id: o.id, yes: true }); if (!r.ok && r.why) alert(r.why); } }, 'Accept'))]; }]
+    : agreed ? ['ok' + agreed.give, () => [h('div.dh', {}, 'Trade agreed'), h('p', {}, `With ${P(agreed.from === S.you ? agreed.to : agreed.from).name}. The TV breaks the news after this pick.`)]]
+    : out ? ['out' + out.id, () => [h('div.dh', {}, `Offer sent to ${P(out.to).name}`), h('div.dl', {}, h('span', {}, 'You give'), h('b', {}, text(out.give))), h('div.dl', {}, h('span', {}, 'You get'), h('b', {}, text(out.get))), h('div.db', {}, h('button', { type: 'button', on: () => { buzz('tap'); send({ t: 'cancel' }); } }, 'Take it back'))]]
+    : now < noteUntil && S.note ? ['note' + S.note.id, () => h('div.dh', { style: 'font-size:24px;text-transform:none' }, S.note.text)] : null;
+  vis('deal', !!card); document.body.classList.toggle('solo', !!card && $('tabs').hidden);
+  if (card) draw('deal', [card[0], S.picks.map(k => k.text)], card[1]);
 }
 function next() { for (let i = S.cur + (S.phase === 'clock' ? 1 : 0), n = 0; i < S.total; i++, n++) if (owner(i) === S.you) return `Your turn in ${n + (S.phase === 'clock' ? 1 : 0)} picks`; return 'You\u2019re done drafting'; }
 
 /// The pick box, the suggestions and your list.
 function composer(my) {
   const m = mine(), typed = $('pick').value.trim().toLowerCase(), q = S.queue || [];
-  $('pick').placeholder = m ? 'Type your pick' : 'Add to your list'; set('send', m ? (sure ? 'Draft it anyway' : 'Draft it') : 'Add');
+  $('pick').placeholder = m ? 'Type your pick' : 'Add to your big board'; set('send', m ? (sure ? 'Draft it anyway' : 'Draft it') : 'Add');
+  const slots = S.slots || [], have_ = S.picks.filter(k => k.p === S.you); vis('roster', slots.length > 0 && !m && S.phase !== 'lobby');
+  draw('roster', [slots, have_.map(k => [k.slot, k.text])], () => slots.length && [h('span.tab', {}, 'Your roster'), h('div.list', {}, slots.map((n, i) => { const k = have_.find(x => x.slot === i); return h('div.it', {}, h('div.x', {}, h('i.pos', {}, n), h('span' + (k && k.text ? '' : '.mist'), {}, k ? k.text || 'Missed, make it up' : 'Open'))); }))]);
   const have = new Set(q.map(x => x.t.toLowerCase())), opts = (S.list || []).filter(t => (m || !have.has(t.toLowerCase())) && (!typed || t.toLowerCase().includes(typed)) && t.toLowerCase() !== typed).slice(0, typed ? 5 : 6);
   vis('ideas', opts.length > 0);
   draw('chips', [m, opts], () => opts.map(t => h('button', { type: 'button', on: () => { buzz('tap'); if (mine()) choose(t); else { save([...S.queue.map(x => x.t), t]); if (typed) $('pick').value = ''; render(); } } }, t)));
@@ -383,7 +496,7 @@ async function submit(force) {
   // If your turn starts mid-tap, don't let "Add" turn into a pick.
   if (!force && performance.now() - mineAt < 900) return;
   sending = true; $('send').disabled = true;
-  const r = await send({ t: 'pick', text, sure: force || sure === text }); sending = false; $('send').disabled = false;
+  const r = await send({ t: 'pick', text, sure: force || sure === text, slot: slotPick }); sending = false; $('send').disabled = false;
   if (r.ok) { buzz('tap'); $('pick').value = ''; $('pick').blur(); note(''); sure = null; }
   else if (r.near) { sure = text; note(`That\u2019s close to ${r.near}, which ${r.by} drafted.`); render(); }
   else note(r.why);
@@ -395,6 +508,9 @@ $('jform').addEventListener('submit', async e => {
   if (r.ok) store.set('dn-name', name.trim()); $('jnote').textContent = r.why || ''; vis('jnote', !r.ok);
 });
 $('watch').onclick = () => { watching = true; render(); };
+$('rb').onclick = () => { buzz('tap'); S.ready = !S.ready; send({ t: 'ready', on: S.ready }); render(); };
+$('share').onclick = () => { buzz('tap'); shareBoard(); };
+$('shclose').onclick = () => { vis('sheet', false); };
 $('t1').onclick = () => { tab = 1; render(); scrollTo(0, 0); }; $('t2').onclick = () => { tab = 2; render(); scrollTo(0, 0); };
 
 // ---- Anything that moves with the clock
@@ -409,22 +525,93 @@ function frame() {
     $('clock').classList.toggle('hot', l != null && l <= 10000 && !S.paused); set('sn', l == null ? '' : secs(l)); set('cn', l == null ? '' : secs(l));
     if (l != null) $('left').firstChild.style.transform = `scaleX(${Math.max(0, Math.min(1, l / (S.clock * 1000)))})`;
     if (mine() && l != null && l <= 120 && !S.paused && autoSent !== S.cur) { autoSent = S.cur; submit(true); }
-  } else set('sn', '');
+  } else set('sn', S.phase === 'prep' && l != null ? `${Math.floor(Math.max(0, Math.ceil(l / 1000)) / 60)}:${String(Math.max(0, Math.ceil(l / 1000)) % 60).padStart(2, '0')}` : '');
+  if (S.poll && S.poll.winner == null && S.poll.left != null) { const w = Math.max(0, Math.ceil((S.poll.left - (performance.now() - at)) / 1000)); set('pleft', S.poll.mine == null ? `${w} seconds to vote` : `Got it. ${w} seconds left, and you can still change it.`); }
+  else if (S.poll) set('pleft', '');
   if (S.phase === 'reveal' && me() || S.phase === 'reveal' && (watching || S.host)) {
     const k = S.picks[S.cur], open = !k.text || gone() >= S.suspense + 250, own = k.p === S.you, done = l != null && l <= S.gradeAt, can = open && !own && k.text && S.grades && !done && me();
     set('rtext', !k.text ? 'No pick' : open ? k.text : 'The pick is in');
     if (opened !== S.cur + open) { opened = S.cur + open; size(); if (open) enter('rtext', 'rise'); }
     vis('grades', !!can); const fin = open && done && k.grade; vis('final', !!fin); if (fin && $('final').dataset.i !== String(S.cur)) { $('final').dataset.i = S.cur; set('final', minus(k.grade)); enter('final', 'slam'); }
     set('gt', !k.text ? '' : !open ? '' : can ? 'Grade it' : fin ? 'The room says' : '');
+    const sn = open && k.text && (S.sniped || own && k.snipes); vis('snipe', !!sn);
+    if (sn) { set('snipe', S.sniped ? 'Sniped. That was the top of your big board.' : `You sniped ${k.snipes} big ${k.snipes > 1 ? 'boards' : 'board'}.`); $('snipe').className = S.sniped ? '' : 'them'; if (snipedAt !== S.cur) { snipedAt = S.cur; enter('snipe', 'shake'); if (S.sniped) buzz('turn'); } }
     set('gs', !k.text ? (own ? 'The clock ran out. You can make this pick up any time.' : 'The clock ran out.') : !open ? (S.tv ? 'Eyes on the TV.' : '') : can ? (S.mark == null ? 'The pick gets the room\u2019s average.' : 'Got it. Waiting on everyone else.') : fin ? '' : own && S.grades ? 'The room is grading it.' : '');
   }
 }
+// ---- The final board as a picture for the group chat
+
+async function shareBoard() {
+  const c = await picture(), name = `Draft Night - ${S.topic.replace(/[^\p{L}\p{N} ]/gu, '').trim() || 'Board'}.png`;
+  if (app) return app.postMessage({ t: 'share', png: c.toDataURL('image/png'), name });
+  const blob = await new Promise(done => c.toBlob(done, 'image/png')), file = new File([blob], name, { type: 'image/png' });
+  try { if (navigator.canShare && navigator.canShare({ files: [file] })) return await navigator.share({ files: [file] }); } catch (e) { if (e.name === 'AbortError') return; }
+  $('shimg').src = URL.createObjectURL(blob); set('shnote', 'Press and hold the picture to save or share it.'); vis('sheet', true);
+}
+async function picture() {
+  await Promise.all(['900 60px Big', 'italic 900 60px Big', '600 30px Text', '800 30px Text'].map(f => document.fonts.load(f))).catch(() => {});
+  const W = 1080, M = 60, slots = S.slots || [], n = S.order.length, per = slots.length || S.rounds, rows = Math.ceil(per / 2), RH = 66;
+  const teams = [...S.order].sort((a, b) => S.winners.includes(b) - S.winners.includes(a) || (P(b).votes || 0) - (P(a).votes || 0) || rank(P(b).grade) - rank(P(a).grade));
+  const champ = S.winners.length ? 330 : 0, block = 92 + rows * RH + 22, H = 300 + champ + n * (block + 18) + 140;
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+  const gold = (y0, y1) => { const g = x.createLinearGradient(0, y0, 0, y1); [[0, '#FFF6DF'], [.46, '#EBD29E'], [.5, '#B88F4C'], [.56, '#F3DFB2'], [1, '#D5B376']].forEach(([o, k]) => g.addColorStop(o, k)); return g; };
+  const fit = (t, max, size, font, min = 18) => { for (; size > min; size -= 2) { x.font = font.replace('#', size); if (x.measureText(t).width <= max) return t; } x.font = font.replace('#', min); while (t.length > 1 && x.measureText(t + '\u2026').width > max) t = t.slice(0, -1); return t + '\u2026'; };
+  // The studio
+  let g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#0F3A49'); g.addColorStop(.4, '#08222B'); g.addColorStop(1, '#04141A'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  x.save(); x.globalAlpha = .07; x.fillStyle = '#56B2CC'; for (const [a, w] of [[-260, 300], [420, 90], [760, 180]]) { x.beginPath(); x.moveTo(a, 0); x.lineTo(a + w, 0); x.lineTo(a + w - 700, H); x.lineTo(a - 700, H); x.fill(); } x.restore();
+  // The show's mark and name
+  const mark = (px, py, sz) => { x.save(); x.translate(px, py); x.scale(sz / 200, sz / 200); x.fillStyle = gold(0, 200); x.fill(new Path2D('M46 10H190L154 190H10Z')); x.fillStyle = '#071D25'; x.fill(new Path2D('M57 24H173L143 176H27Z')); x.fillStyle = gold(0, 200); x.fill(new Path2D('M102 40l13.5 35.6 38 1.8-29.7 23.8 10 36.8L102 117l-31.8 21 10-36.8-29.7-23.8 38-1.8z')); x.fill(new Path2D('M47 154h84l-2.4 12H44.6z')); x.restore(); };
+  mark(M, 54, 70); x.font = 'italic 900 60px Big'; x.textBaseline = 'alphabetic'; x.fillStyle = '#fff'; x.fillText('DRAFT', M + 88, 112); x.fillStyle = gold(64, 116); x.fillText('NIGHT', M + 88 + x.measureText('DRAFT ').width, 112);
+  x.font = '600 28px Text'; x.fillStyle = '#B9D0D7'; x.textAlign = 'right'; x.fillText(new Date().toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' }), W - M, 106); x.textAlign = 'left';
+  x.fillStyle = '#fff'; const topic = fit(S.topic.toUpperCase(), W - 2 * M, 104, '900 #px Big', 50); x.fillText(topic, M, 236);
+  x.font = '600 30px Text'; x.fillStyle = '#B9D0D7'; x.fillText([`${n} teams`, slots.length ? `${slots.length} positions` : `${S.rounds} ${S.rounds > 1 ? 'rounds' : 'round'}`, `${S.total} picks`].join(', '), M, 282);
+  let y = 312;
+  const crestAt = (p, cx, cy, sz) => {
+    const d = new Path2D(SHAPES[p.color % 8]), at = (dx, dy, k, fill) => { x.save(); x.translate(cx, cy); x.scale(sz / 200, sz / 200); x.translate(dx, dy); x.scale(k, k); x.fillStyle = fill; x.fill(d); x.restore(); };
+    at(0, 0, 1, gold(0, 200)); at(7, 7, .93, p.paint[1]);
+    const inner = x.createLinearGradient(0, 0, 0, 200); inner.addColorStop(0, p.paint[0]); inner.addColorStop(1, p.paint[1]); at(13, 13, .87, inner);
+    x.save(); x.translate(cx, cy); x.scale(sz / 200, sz / 200); x.font = 'italic 900 132px Big'; x.textAlign = 'center'; const i = ([...p.name.replace(/[^\p{L}\p{N}]/gu, '')][0] || '?').toUpperCase(); x.fillStyle = p.paint[1]; x.globalAlpha = .7; x.fillText(i, 99, 148); x.globalAlpha = 1; x.fillStyle = '#fff'; x.fillText(i, 95, 143); x.restore(); x.textAlign = 'left';
+  };
+  const plate = (t, px, py, size) => { x.font = `900 ${size}px Big`; const w = x.measureText(t).width + size * 1.1, hh = size * 1.3; x.fillStyle = gold(py, py + hh); x.beginPath(); x.moveTo(px, py); x.lineTo(px + w, py); x.lineTo(px + w - size * .35, py + hh); x.lineTo(px, py + hh); x.fill(); x.fillStyle = '#05171D'; x.fillText(t, px + size * .4, py + size * 1.03); };
+  const band = (p, by, bh) => { const b = x.createLinearGradient(0, by, 0, by + bh); b.addColorStop(0, p.paint[0]); b.addColorStop(1, p.paint[1]); x.fillStyle = b; x.fillRect(M, by, W - 2 * M, bh); x.save(); x.globalAlpha = .12; x.fillStyle = '#fff'; x.fillRect(M, by, W - 2 * M, bh * .45); x.restore(); };
+  // The champion
+  if (champ) {
+    const w = S.winners.map(P), p = w[0], tot = S.players.reduce((a, b) => a + (b.votes || 0), 0); band(p, y, champ - 30); x.fillStyle = gold(y, y + 6); x.fillRect(M, y, W - 2 * M, 6);
+    w.forEach((q, i) => crestAt(q, M + 30 + i * 90, y + 46, w.length > 1 ? 150 : 210));
+    const tx = M + (w.length > 1 ? 30 + 90 * (w.length - 1) + 170 : 270); plate(w.length > 1 ? 'Co-champions' : 'Draft champion', tx, y + 40, 36);
+    x.fillStyle = p.paint[3]; x.fillText(fit(w.map(q => q.name).join(' & ').toUpperCase(), W - M - tx - 30, 124, '900 #px Big', 50), tx, y + 196);
+    x.font = '800 30px Text'; x.fillText([tot && `${p.votes} of ${tot} ${tot > 1 ? 'votes' : 'vote'}`, p.grade && `draft grade ${minus(p.grade)}`].filter(Boolean).join(', '), tx, y + 248);
+    y += champ;
+  }
+  // Every team's draft
+  teams.forEach((id, place) => {
+    const p = P(id), mine = S.picks.map((k, i) => ({ k, i })).filter(e => e.k.p === id);
+    band(p, y, 80); crestAt(p, M + 14, y + 6, 68); x.fillStyle = p.paint[3]; x.fillText(fit(p.name.toUpperCase(), 600, 54, '900 #px Big', 30), M + 100, y + 60);
+    if (p.grade) { x.font = '900 60px Big'; x.textAlign = 'right'; x.fillStyle = p.paint[3]; x.fillText(minus(p.grade), W - M - 24, y + 62); x.textAlign = 'left'; }
+    y += 92; x.fillStyle = 'rgba(14,52,65,.92)'; x.fillRect(M, y - 12, W - 2 * M, rows * RH + 18);
+    const cells = slots.length ? slots.map((s_, j) => [s_, (mine.find(e => e.k.slot === j) || {}).k]) : mine.map((e, r) => [`R${r + 1}`, e.k]);
+    cells.forEach(([label, k], j) => {
+      const cx = M + 20 + (j % 2) * ((W - 2 * M) / 2), cy = y + Math.floor(j / 2) * RH, cw = (W - 2 * M) / 2 - 40;
+      x.fillStyle = '#E6CB95'; x.font = '900 24px Big'; x.fillText(fit(label.toUpperCase(), 92, 24, '900 #px Big', 16), cx, cy + 36);
+      x.fillStyle = k && k.text ? '#fff' : '#8FA9B2'; x.fillText(fit(k ? k.text || 'No pick' : 'Open', cw - 180, 32, '700 #px Text', 20), cx + 104, cy + 37);
+      if (k && k.grade) { x.font = '900 40px Big'; x.fillStyle = '#E6CB95'; x.textAlign = 'right'; x.fillText(minus(k.grade), cx + cw, cy + 40); x.textAlign = 'left'; }
+      if (j % 2 === 0 && j + 2 < cells.length) { x.fillStyle = 'rgba(255,255,255,.07)'; x.fillRect(M + 20, cy + RH - 8, W - 2 * M - 40, 2); }
+    });
+    y += rows * RH + 22 + 18;
+  });
+  // Sign-off
+  x.fillStyle = gold(y, y + 6); x.fillRect(M, y + 20, W - 2 * M, 5); mark(M, y + 52, 52); x.font = 'italic 900 40px Big'; x.fillStyle = '#fff'; x.fillText('DRAFT NIGHT', M + 66, y + 94);
+  x.font = '600 28px Text'; x.fillStyle = '#B9D0D7'; x.textAlign = 'right'; x.fillText('Snake draft anything.', W - M, y + 92); x.textAlign = 'left';
+  return c;
+}
+const RANKS = ['F', 'D-', 'D', 'D+', 'C-', 'C', 'C+', 'B-', 'B', 'B+', 'A-', 'A', 'A+'], rank = g => RANKS.indexOf(g);
+
 function size() { const e = $('rtext'); let z = 92; do e.style.fontSize = z + 'px'; while ((e.scrollWidth > e.clientWidth || e.offsetHeight > 250) && (z -= 4) > 30); }
 setInterval(frame, 100);
 
 $('lock1').prepend(logo());
 if (window.HOST) document.documentElement.classList.add('app');
-window.DN = { state, reply(id, r) { const f = waiting[id]; delete waiting[id]; if (f) f(r); } };
+window.DN = { state, reply(id, r) { const f = waiting[id]; delete waiting[id]; if (f) f(r); }, share: shareBoard };
 connect();
 </script>
 </body>

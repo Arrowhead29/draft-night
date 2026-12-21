@@ -32,6 +32,14 @@ struct DraftRoomView: View {
                             .fontWeight(.semibold)
                         }
                     } else {
+                        if draft.phase == "prep" {
+                            ToolbarItem(placement: .topBarTrailing) {
+                                Button("Start") { run("skip") }
+                                    .fontWeight(.bold)
+                                    .tint(Color.gold)
+                                    .accessibilityLabel("Start the picks")
+                            }
+                        }
                         ToolbarItem(placement: .topBarLeading) {
                             Button(draft.paused ? "Resume" : "Pause", systemImage: draft.paused ? "play.fill" : "pause.fill") { run("pause") }
                         }
@@ -74,6 +82,7 @@ struct DraftRoomView: View {
         switch draft.phase {
         case "clock": return "End the Clock"
         case "vote": return "End the Vote"
+        case "prep": return "Start the Picks"
         default: return "Move On"
         }
     }

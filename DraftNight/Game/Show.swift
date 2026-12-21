@@ -21,6 +21,22 @@ struct DraftView: Decodable, Equatable {
     var clock = 45
     var grades = true
     var players: [Player] = []
+    // Newer settings are optional, so a page from an older version can't stop the whole view from reading.
+    var trades: Bool?
+    var prep: Int?
+    var positions: Bool?
+    var slots: [String]?
+    var suggested: [String]?
+    var poll: Poll?
+
+    /// The room's vote on a topic.
+    struct Poll: Decodable, Equatable {
+        var id: Int
+        var options: [String]
+        var counts: [Int]
+        var winner: Int?
+        var mine: Int?
+    }
 
     var inRoom: Bool { phase == "lobby" }
     var isOver: Bool { phase == "champ" }

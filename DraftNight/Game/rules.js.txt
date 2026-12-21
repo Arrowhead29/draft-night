@@ -28,13 +28,19 @@
   // The TV says "the pick is in" for a moment first. Phones wait for it before asking for a grade.
   var SUSPENSE_MS = 1900, REVEAL_MS = 6500, GRADED_MS = 11000, SHORTEST_MS = 5600, AFTER_GRADES_MS = 2900, GRADE_SHOWS_MS = 2900;
   var CLOCKS = [0, 15, 30, 45, 60, 90];
+  // Time to set big boards before the first pick: seconds, or -1 to wait for the commish.
+  var PREPS = [0, 60, 120, 180, 300, -1], READY_MS = 3000;
+  // A trade breaks in after the pick that's on, for this long. The room's topic vote runs this long.
+  var TRADE_MS = 8500, POLL_MS = 25000, POLL_SHOW_MS = 5200, POSITION = 20, POSITIONS = 10;
 
   var topics = [], s, version = 1, events = [], lastTick = 0;
 
   function fresh() {
     return {
       phase: 'lobby', players: [], next: 1, order: [], picks: [], cur: 0, rounds: 0, until: 0, since: 0, paused: 0,
-      votes: {}, winners: [], topic: '', list: [], settings: { v: 2, topic: '', rounds: 4, clock: 45, grades: true }
+      votes: {}, winners: [], topic: '', list: [], slots: [], offers: [], deals: [], trades: [], deal: null, boarded: -1,
+      poll: null, played: [], ids: 1,
+      settings: { v: 3, topic: '', rounds: 4, clock: 45, grades: true, trades: true, prep: 120, positions: false, slots: null }
     };
   }
   s = fresh();
@@ -125,26 +131,51 @@
     for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; }
     return a;
   }
+  function topicOf(name) { return topics.find(function (x) { return alike(x.name, name) === 2; }); }
+  /// The positions this draft will use: the commish's own, or the topic's suggestions.
+  function slotsNow() {
+    var t = s.settings, mine = t.slots, found = topicOf(t.topic);
+    return t.positions ? (mine || (found && found.slots) || []).slice(0, POSITIONS) : [];
+  }
+  /// Positions this person still has to fill.
+  function openSlots(id) {
+    if (!s.slots.length) return [];
+    var used = s.picks.filter(function (k) { return k && k.p === id; }).map(function (k) { return k.slot; });
+    return s.slots.map(function (x, i) { return i; }).filter(function (i) { return used.indexOf(i) < 0; });
+  }
   function start(now) {
-    var t = topics.find(function (x) { return alike(x.name, s.settings.topic) === 2; });
+    var t = topicOf(s.settings.topic);
     s.topic = s.settings.topic; s.list = t ? t.items.slice() : [];
-    s.rounds = s.settings.rounds;
+    s.slots = slotsNow(); s.rounds = s.slots.length || s.settings.rounds;
     s.order = shuffle(s.players.map(function (p) { return p.id; }));
     s.picks = []; s.votes = {}; s.winners = []; s.cur = 0; s.paused = 0;
+    s.offers = []; s.deals = []; s.trades = []; s.deal = null; s.boarded = -1; s.poll = null;
+    if (s.played.indexOf(s.topic) < 0) s.played.push(s.topic);
     var n = s.order.length;
     go('order', now, OPEN_MS + n * SLOT_MS + ORDER_HOLD_MS);
     emit({ sound: 'open' }); emit({ say: 'Welcome to Draft Night. Tonight\u2019s topic: ' + s.topic + '.', after: 2500 });
     for (var i = 0; i < n; i++) emit({ sound: i === n - 1 ? 'reveal' : 'snap', after: OPEN_MS + (i + 1) * SLOT_MS });
     emit({ say: byId(s.order[0]).name + ' has the first pick.', after: OPEN_MS + n * SLOT_MS + 500 });
   }
+  /// Big-board time: everyone knows their spot, so they line up what they want.
+  function prep(now) {
+    var t = s.settings.prep;
+    if (!t) return clock(now);
+    s.players.forEach(function (p) { p.ready = false; });
+    go('prep', now, t > 0 ? t * 1000 : 0); s.beeped = 99;
+    emit({ sound: 'round' }); emit({ say: 'Teams, set your big boards.', after: 700 });
+  }
   function clock(now) {
     go('clock', now, s.settings.clock * 1000);
     s.beeped = 99; s.hit = false;
     emit({ sound: 'onclock' }); emit({ say: byId(owner(s.cur)).name + ' is on the clock.', after: 700 });
   }
-  function land(text, how, now) {
-    var id = owner(s.cur);
-    s.picks[s.cur] = { p: id, text: text, how: how, left: s.until ? Math.max(0, Math.round((s.until - now) / 1000)) : null, grades: {} };
+  function land(text, how, now, slot) {
+    var id = owner(s.cur), open = openSlots(id);
+    // Sniped: it was the top of someone else's big board.
+    var sniped = !text ? [] : s.players.filter(function (p) { var top = p.id !== id && p.queue.find(free); return top && alike(top, text) === 2; }).map(function (p) { return p.id; });
+    s.picks[s.cur] = { p: id, text: text, how: how, left: s.until ? Math.max(0, Math.round((s.until - now) / 1000)) : null, grades: {}, sniped: sniped };
+    if (open.length) s.picks[s.cur].slot = open.indexOf(slot) >= 0 ? slot : open[0];
     s.hit = false;
     go('reveal', now, !text ? 5200 : s.settings.grades ? GRADED_MS : REVEAL_MS);
     if (!text) emit({ sound: 'buzzer' });
@@ -152,6 +183,7 @@
       s.players.forEach(function (p) { if (p.id === id) p.queue = p.queue.filter(function (q) { return alike(q, text) !== 2; }); });
       emit({ sound: 'pickin' }); emit({ sound: 'reveal', after: SUSPENSE_MS - 100 });
       emit({ say: 'With pick ' + (s.cur + 1) + ', ' + byId(id).name + ' selects ' + text + '.', after: SUSPENSE_MS + 250 });
+      if (sniped.length) emit({ sound: 'snipe', after: SUSPENSE_MS + 900 });
     }
   }
   // Compared by key, because this runs over a whole list every time a screen changes.
@@ -166,18 +198,50 @@
     t = s.list.find(free);
     land(t || null, t ? 'auto' : 'missed', now);
   }
-  function advance(now) {
-    s.cur++;
+  function advance(now) { s.cur++; onward(now); }
+  /// Between picks: a trade that's waiting breaks in first, then the round's board, then the next clock.
+  function onward(now) {
+    if (s.deals.length) return trade(now);
     if (s.cur >= total()) {
+      s.offers = [];
       if (s.players.length < 3) return finish(now);
       go('vote', now, VOTE_MS);
       emit({ sound: 'vote' }); return emit({ say: 'The board is full. Who had the best draft?', after: 600 });
     }
-    if (s.cur % s.order.length === 0) {
+    if (s.cur && s.cur % s.order.length === 0 && s.boarded !== s.cur) {
+      s.boarded = s.cur;
       go('round', now, BOARD_MS + (s.settings.grades ? STANDINGS_MS : 0)); return emit({ sound: 'round' });
     }
     clock(now);
   }
+
+  // ---- Trades. The picks keep their place on the board and what's in them changes hands, grades and all.
+
+  function canTrade() { return s.settings.trades && s.cur > 0 && ['clock', 'reveal', 'round', 'trade'].indexOf(s.phase) >= 0; }
+  function locked(i) { return s.deals.some(function (d) { return d.give === i || d.get === i; }); }
+  function tradable(i, id) { var k = s.picks[i]; return !!k && !!k.text && k.p === id && i < s.cur && !locked(i); }
+  function involves(o, i) { return o.give === i || o.get === i; }
+  function tell(id, text) { var p = byId(id); if (p) p.note = { id: s.ids++, text: text }; }
+  function trade(now) {
+    var d = s.deals.shift(), a = s.picks[d.give], b = s.picks[d.get];
+    d.gave = a.text; d.got = b.text;
+    ['text', 'how', 'left', 'grades', 'sniped'].forEach(function (f) { var t = a[f]; a[f] = b[f]; b[f] = t; });
+    a.via = d.to; b.via = d.from;
+    s.trades.push(d); s.deal = d;
+    s.offers = s.offers.filter(function (o) { return !involves(o, d.give) && !involves(o, d.get); });
+    go('trade', now, TRADE_MS);
+    emit({ sound: 'trade' });
+    emit({ say: 'We have a trade. ' + byId(d.from).name + ' sends ' + d.gave + ' to ' + byId(d.to).name + ' for ' + d.got + '.', after: 1700 });
+  }
+
+  // ---- The room's vote on a topic
+
+  function decide(now) {
+    var c = counts(), most = Math.max.apply(null, c), best = [0, 1, 2].filter(function (i) { return c[i] === most; }), w = best[Math.floor(Math.random() * best.length)];
+    s.poll.winner = w; s.poll.done = now + POLL_SHOW_MS; s.settings.topic = s.poll.options[w]; s.settings.slots = null;
+    emit({ cut: true }); emit({ sound: 'reveal' }); emit({ say: 'Tonight\u2019s topic: ' + s.poll.options[w] + '.', after: 800 }); changed();
+  }
+  function counts() { var c = [0, 0, 0]; for (var id in s.poll.votes) c[s.poll.votes[id]]++; return c; }
   function tally() {
     var v = {};
     Object.keys(s.votes).forEach(function (id) { v[s.votes[id]] = (v[s.votes[id]] || 0) + 1; });
@@ -206,18 +270,23 @@
     // The app was asleep, or the phone took a call: pick up where it left off.
     var gap = lastTick && now - lastTick > 3000 ? now - lastTick : 0;
     lastTick = now;
-    if (gap && !s.paused) { if (s.until) s.until += gap; s.since += gap; changed(); }
+    if (gap && !s.paused) { if (s.until) s.until += gap; s.since += gap; if (s.poll) { s.poll.until += gap; if (s.poll.done) s.poll.done += gap; } changed(); }
+    if (s.poll && s.poll.winner == null && now >= s.poll.until) decide(now);
+    else if (s.poll && s.poll.winner != null && now >= s.poll.done) { s.poll = null; changed(); }
     if (s.paused || !s.until) return version;
     var left = s.until - now;
-    if (s.phase === 'clock') {
+    if (s.phase === 'clock' || s.phase === 'prep') {
       var sec = Math.ceil(left / 1000);
       if (sec <= 5 && sec > 0 && sec < s.beeped) { s.beeped = sec; emit({ sound: 'tick' }); }
-      if (left <= -GRACE_MS) timeUp(now);
+      if (s.phase === 'clock' && left <= -GRACE_MS) timeUp(now);
+      else if (s.phase === 'prep' && left <= 0) clock(now);
     } else if (s.phase === 'reveal' && s.settings.grades && !s.hit && left <= GRADE_SHOWS_MS && left > 0) {
       s.hit = true; var v = score(s.picks[s.cur]);
       if (v != null) emit({ sound: v > 4 ? 'aplus' : 'grade' });
     } else if (left <= 0) {
-      if (s.phase === 'order' || s.phase === 'round') clock(now);
+      if (s.phase === 'order') prep(now);
+      else if (s.phase === 'round') onward(now);
+      else if (s.phase === 'trade') { s.deal = null; onward(now); }
       else if (s.phase === 'reveal') advance(now);
       else if (s.phase === 'vote') finish(now);
     }
@@ -265,6 +334,51 @@
       });
       me.queue = seen; changed(); return yes;
     },
+    /// Done setting a big board.
+    ready: function (key, m, now) {
+      var me = byKey(key);
+      if (!me || s.phase !== 'prep') return no('');
+      me.ready = m.on !== false; changed();
+      if (me.ready) emit({ sound: 'join' });
+      // On a timer, everyone being ready starts it early. Waiting on the commish, the commish still decides.
+      if (s.settings.prep > 0 && !s.paused && s.players.every(function (p) { return !p.on || p.ready; })) s.until = Math.min(s.until, now + READY_MS);
+      return yes;
+    },
+    offer: function (key, m) {
+      var me = byKey(key), give = m.give | 0, get = m.get | 0, a = s.picks[give], b = s.picks[get];
+      if (!me || !canTrade()) return no('Trades are closed right now.');
+      if (!tradable(give, me.id)) return no('You can\u2019t trade that pick right now.');
+      if (!b || b.p === me.id || !tradable(get, b.p)) return no('That pick can\u2019t be traded right now.');
+      if (s.slots.length && a.slot !== b.slot) return no('Trades have to be for the same position.');
+      // One offer out at a time. A new one replaces the old.
+      s.offers = s.offers.filter(function (o) { return o.from !== me.id; });
+      s.offers.push({ id: s.ids++, from: me.id, to: b.p, give: give, get: get });
+      changed(); return yes;
+    },
+    cancel: function (key) {
+      var me = byKey(key);
+      if (!me) return no('');
+      s.offers = s.offers.filter(function (o) { return o.from !== me.id; }); changed(); return yes;
+    },
+    answer: function (key, m) {
+      var me = byKey(key), o = s.offers.find(function (x) { return x.id === m.id; });
+      if (!me || !o || o.to !== me.id) return no('That offer is gone.');
+      s.offers = s.offers.filter(function (x) { return x !== o; });
+      if (!m.yes) { tell(o.from, me.name + ' passed on your offer.'); changed(); return yes; }
+      if (!canTrade() || !tradable(o.give, o.from) || !tradable(o.get, o.to)) { changed(); return no('Too late. One of those picks can\u2019t be traded now.'); }
+      s.deals.push({ from: o.from, to: o.to, give: o.give, get: o.get });
+      s.offers = s.offers.filter(function (x) { return !involves(x, o.give) && !involves(x, o.get); });
+      tell(o.from, me.name + ' said yes. The TV breaks the news after this pick.');
+      changed(); return yes;
+    },
+    /// A vote on tonight's topic, while everyone's in the room.
+    ballot: function (key, m, now) {
+      var me = byKey(key), n = m.n | 0;
+      if (!me || !s.poll || s.poll.winner != null || n < 0 || n > 2) return no('');
+      s.poll.votes[me.id] = n; changed();
+      if (s.players.every(function (p) { return !p.on || s.poll.votes[p.id] != null; })) s.poll.until = Math.min(s.poll.until, now + 1500);
+      return yes;
+    },
     pick: function (key, m, now) {
       var me = byKey(key), text = tidy(m.text, TEXT), i = m.i == null ? s.cur : m.i | 0;
       if (!me) return no('');
@@ -276,7 +390,7 @@
       if (c && c.same) return no(c.by === me.name ? 'You already drafted ' + c.text + '.' : c.by + ' already drafted ' + c.text + '.');
       if (c && !m.sure) return no('', { near: c.text, by: c.by });
       if (late) { s.picks[i].text = text; s.picks[i].how = 'late'; changed(); return yes; }
-      land(text, 'pick', now); return yes;
+      land(text, 'pick', now, m.slot == null ? null : m.slot | 0); return yes;
     },
     grade: function (key, m, now) {
       var me = byKey(key), k = s.picks[s.cur], g = m.g | 0;
@@ -299,7 +413,17 @@
   var HOST = {
     setup: function (m) {
       var t = s.settings;
-      if (m.topic != null) t.topic = String(m.topic).replace(/\s+/g, ' ').slice(0, 60);
+      if (m.topic != null) {
+        var typed = String(m.topic).replace(/\s+/g, ' ').slice(0, 60);
+        if (s.poll && s.poll.winner == null && typed !== t.topic) s.poll = null;
+        t.topic = typed;
+        // A ready-made topic brings its own positions.
+        var found = topicOf(typed); if (found && found.slots) t.slots = null;
+      }
+      if (m.trades != null) t.trades = !!m.trades;
+      if (m.prep != null && PREPS.indexOf(m.prep | 0) >= 0) t.prep = m.prep | 0;
+      if (m.positions != null) t.positions = !!m.positions;
+      if (m.slots !== undefined) t.slots = Array.isArray(m.slots) ? m.slots.slice(0, POSITIONS).map(function (x) { return String(x == null ? '' : x).replace(/\s+/g, ' ').slice(0, POSITION); }) : null;
       if (m.rounds != null) t.rounds = Math.max(1, Math.min(10, m.rounds | 0));
       if (m.clock != null && CLOCKS.indexOf(m.clock | 0) >= 0) t.clock = m.clock | 0;
       if (m.grades != null) t.grades = !!m.grades;
@@ -318,7 +442,21 @@
       if (playing()) return no('');
       if (!s.settings.topic) return no('Pick a topic first.');
       if (s.players.length < 2) return no('You need at least 2 people.');
+      if (s.settings.positions) {
+        if (s.settings.slots) s.settings.slots = s.settings.slots.map(function (x) { return tidy(x, POSITION); }).filter(Boolean);
+        if (slotsNow().length < 2) return no('Add at least 2 positions.');
+      }
       start(now); return yes;
+    },
+    /// Three ready-made topics for the room to choose between.
+    poll: function (m, now) {
+      if (s.phase !== 'lobby') return no('');
+      if (m.cancel) { s.poll = null; changed(); return yes; }
+      var all = topics.map(function (x) { return x.name; }), fresh_ = all.filter(function (n) { return s.played.indexOf(n) < 0 && alike(n, s.settings.topic) !== 2; });
+      if (all.length < 3) return no('');
+      s.poll = { id: s.ids++, options: shuffle(fresh_.length >= 3 ? fresh_ : all).slice(0, 3), votes: {}, until: now + POLL_MS, winner: null };
+      emit({ cut: true }); emit({ sound: 'vote' }); emit({ say: 'Vote for tonight\u2019s topic on your phone.', after: 700 });
+      changed(); return yes;
     },
     pause: function (m, now) {
       if (!playing()) return no('');
@@ -328,22 +466,30 @@
     skip: function (m, now) {
       if (s.paused) HOST.pause({}, now);
       if (s.phase === 'clock') timeUp(now);
-      else if (s.phase === 'order' || s.phase === 'round') clock(now);
+      else if (s.phase === 'order') prep(now);
+      else if (s.phase === 'prep') clock(now);
+      else if (s.phase === 'round') onward(now);
+      else if (s.phase === 'trade') { s.deal = null; onward(now); }
       else if (s.phase === 'reveal') advance(now);
       else if (s.phase === 'vote') finish(now);
       else return no('');
       return yes;
     },
     undo: function (m, now) {
-      if (['clock', 'reveal', 'round', 'vote'].indexOf(s.phase) < 0) return no('');
+      if (['clock', 'reveal', 'round', 'trade', 'vote'].indexOf(s.phase) < 0) return no('');
       if (s.phase !== 'reveal') s.cur--;
       if (s.cur < 0) { s.cur = 0; return no('There\u2019s nothing to undo yet.'); }
-      s.picks.length = s.cur; s.votes = {}; s.paused = 0; clock(now); return yes;
+      s.picks.length = s.cur; s.votes = {}; s.paused = 0; s.deal = null;
+      var gone = function (o) { return o.give >= s.cur || o.get >= s.cur; };
+      s.offers = s.offers.filter(function (o) { return !gone(o); }); s.deals = s.deals.filter(function (o) { return !gone(o); });
+      if (s.boarded > s.cur) s.boarded = -1;
+      clock(now); return yes;
     },
     /// Back to the room with the same people, for another topic.
     again: function (m) {
       emit({ cut: true }); s.phase = 'lobby'; s.picks = []; s.order = []; s.votes = {}; s.winners = []; s.paused = 0; s.until = 0; s.cur = 0;
-      s.players.forEach(function (p) { p.queue = []; });
+      s.offers = []; s.deals = []; s.trades = []; s.deal = null; s.poll = null;
+      s.players.forEach(function (p) { p.queue = []; p.note = null; p.ready = false; });
       s.players = s.players.filter(function (p) { return p.on || p.host; });
       s.settings.topic = ''; changed(); return yes;
     }
@@ -364,16 +510,18 @@
     var o = {
       v: version, phase: s.phase, paused: !!s.paused, left: s.until ? s.until - t : null, gone: s.since ? t - s.since : 0,
       topic: live ? s.topic : s.settings.topic, rounds: live ? s.rounds : s.settings.rounds,
-      clock: s.settings.clock, grades: s.settings.grades, tv: !!s.tv, gradeAt: GRADE_SHOWS_MS, boardFor: BOARD_MS, openFor: OPEN_MS, slotFor: SLOT_MS, countWait: COUNT_WAIT_MS, countEach: COUNT_MS, suspense: SUSPENSE_MS,
+      clock: s.settings.clock, grades: s.settings.grades, tv: !!s.tv, trades: s.settings.trades, prep: s.settings.prep, positions: s.settings.positions,
+      slots: live ? s.slots : slotsNow(), trading: canTrade(), gradeAt: GRADE_SHOWS_MS, boardFor: BOARD_MS, openFor: OPEN_MS, slotFor: SLOT_MS, countWait: COUNT_WAIT_MS, countEach: COUNT_MS, suspense: SUSPENSE_MS,
       players: s.players.map(function (p) {
         var r = { id: p.id, name: p.name, color: p.color, paint: PAINT[p.color], on: p.on };
         if (s.settings.grades && live) { r.grade = letter(draftScore(p.id)); if (tv) r.score = draftScore(p.id); }
         if (s.phase === 'champ') r.votes = v[p.id] || 0;
+        if (s.phase === 'prep') { r.ready = !!p.ready; if (tv) r.board = p.queue.length; }
         if (host) r.host = p.host;
         return r;
       }),
       order: s.order, cur: s.cur, total: total(),
-      picks: s.picks.map(function (k) { return { p: k.p, text: k.text, how: k.how, left: k.left, grade: letter(score(k)) }; }),
+      picks: s.picks.map(function (k) { return { p: k.p, text: k.text, how: k.how, left: k.left, grade: letter(score(k)), slot: k.slot, via: k.via, snipes: k.sniped ? k.sniped.length : 0 }; }),
       next: []
     };
     if (n) for (var i = s.cur + (s.phase === 'reveal' || s.phase === 'clock' ? 1 : 0); i < total() && o.next.length < 4; i++) o.next.push({ i: i, p: owner(i) });
@@ -385,6 +533,15 @@
     }
     if (s.phase === 'vote') { o.voted = Object.keys(s.votes).length; if (tv) o.votedBy = Object.keys(s.votes); }
     if (s.phase === 'champ') { o.winners = s.winners; o.tally = s.tally || 0; }
+    if (s.phase === 'trade' && s.deal) o.deal = { from: s.deal.from, to: s.deal.to, gave: s.deal.gave, got: s.deal.got, give: s.deal.give, get: s.deal.get };
+    if (tv && live) o.swaps = s.trades.map(function (d) { return { from: d.from, to: d.to, gave: d.gave, got: d.got }; });
+    if (live) { o.locked = []; s.deals.forEach(function (d) { o.locked.push(d.give, d.get); }); }
+    if (s.poll) {
+      var voter = me || (host && byKey(s.hostKey));
+      o.poll = { id: s.poll.id, options: s.poll.options, counts: counts(), voted: Object.keys(s.poll.votes), winner: s.poll.winner, left: s.poll.winner == null ? s.poll.until - t : null };
+      if (voter && s.poll.votes[voter.id] != null) o.poll.mine = s.poll.votes[voter.id];
+    }
+    if (host) o.suggested = (function () { var f = topicOf(s.settings.topic); return f && f.slots ? f.slots : null; })();
     if (tv && live) o.best = s.list.filter(free).slice(0, 8);
     if (tv || host) return o;
 
@@ -396,8 +553,13 @@
       o.list = live ? s.list.filter(free) : [];
       o.owe = [];
       s.picks.forEach(function (k, i) { if (k.p === me.id && !k.text && !(s.phase === 'reveal' && i === s.cur)) o.owe.push(i); });
-      if (s.phase === 'reveal') o.mark = s.picks[s.cur].grades[me.id];
+      if (s.phase === 'reveal') { o.mark = s.picks[s.cur].grades[me.id]; o.sniped = (s.picks[s.cur].sniped || []).indexOf(me.id) >= 0; }
       if (s.phase === 'vote') o.vote = s.votes[me.id] || null;
+      if (s.phase === 'prep') o.ready = !!me.ready;
+      o.open = live ? openSlots(me.id) : [];
+      o.offers = s.offers.filter(function (x) { return x.from === me.id || x.to === me.id; });
+      o.deals = s.deals.filter(function (x) { return x.from === me.id || x.to === me.id; });
+      o.note = me.note || null;
     }
     return o;
   }
@@ -413,8 +575,10 @@
       var r = JSON.parse(text);
       if (!r || !Array.isArray(r.players)) return false;
       s = Object.assign(fresh(), r);
-      // Games saved by the first version had other defaults. Give them these once.
-      if (s.settings.v !== 2) { s.settings.v = 2; s.settings.rounds = 4; s.settings.clock = 45; }
+      // Games saved by the first version had other defaults. Give them these once. Newer settings get theirs.
+      var was = s.settings.v; s.settings = Object.assign(fresh().settings, s.settings);
+      if (was !== 2 && was !== 3) { s.settings.rounds = 4; s.settings.clock = 45; }
+      s.settings.v = 3;
       s.players.forEach(function (p) { p.on = false; });
       if (playing() && !s.paused) s.paused = Math.min(now, s.until || now);
       changed(); return true;

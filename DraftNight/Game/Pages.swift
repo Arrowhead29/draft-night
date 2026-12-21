@@ -87,6 +87,19 @@ final class Pages: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
             guard page == .phone, let id = body["id"] as? Int, let message = body["msg"] as? [String: Any] else { return }
             let answer = String(decoding: act(message), as: UTF8.self)
             views[page]?.evaluateJavaScript("DN.reply(\(id), \(answer.isEmpty ? "{ok:false}" : answer))", completionHandler: nil)
+        case "share":
+            // The final board as a picture, made by the page, handed to the share sheet with a proper name.
+            guard page == .phone, let url = body["png"] as? String, let comma = url.firstIndex(of: ","),
+                  let data = Data(base64Encoded: String(url[url.index(after: comma)...])) else { return }
+            let name = (body["name"] as? String).map { $0.replacingOccurrences(of: "/", with: " ") } ?? "Draft Night.png"
+            let file = FileManager.default.temporaryDirectory.appending(path: name)
+            guard (try? data.write(to: file)) != nil, let view = message.webView else { return }
+            var top = view.window?.rootViewController
+            while let next = top?.presentedViewController { top = next }
+            let sheet = UIActivityViewController(activityItems: [file], applicationActivities: nil)
+            sheet.popoverPresentationController?.sourceView = view
+            sheet.popoverPresentationController?.sourceRect = CGRect(x: view.bounds.midX, y: view.bounds.maxY - 80, width: 1, height: 1)
+            top?.present(sheet, animated: true)
         case "haptic":
             Haptics.shared.play(body["k"] as? String == "turn" ? .press : .key)
         default:

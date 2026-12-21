@@ -186,6 +186,42 @@ td{padding:0;vertical-align:top}
 #pause{position:absolute;inset:0;background:rgba(3,14,18,.66);display:none;align-items:center;justify-content:center}
 #pause>div{background:var(--glass);border-top:8px solid var(--metal);border-bottom:8px solid var(--metal);width:100%;height:280px;display:flex;align-items:center;justify-content:center;gap:56px;box-shadow:0 40px 90px rgba(0,0,0,.55)}
 
+/* ---- Big-board time */
+.digits.small{top:52px;height:176px}.digits.small .dg{width:104px;height:176px}.digits.small .dg.c{width:52px}.digits.small .dg span{font-size:236px;line-height:176px}
+.prow{display:flex;align-items:center;gap:26px;position:relative;background:var(--glass);box-shadow:inset 8px 0 0 var(--c);animation:left .6s cubic-bezier(.16,1,.3,1) both;overflow:hidden}
+.prow .fill{position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.2),transparent 45%,rgba(0,0,0,.2)),linear-gradient(105deg,transparent 64%,rgba(0,0,0,.16) 64% 78%,transparent 78%),var(--c);transform-origin:0 50%;transform:scaleX(0);transition:transform .7s cubic-bezier(.16,1,.3,1)}
+.prow.set .fill{transform:none}
+.prow>*:not(.fill){position:relative}
+.prow .n{width:150px;align-self:stretch;display:flex;align-items:center;justify-content:center;background:var(--ink);color:var(--metal)}
+.prow.set .nm{color:var(--i)}
+.prow .st{margin-left:auto;margin-right:40px;display:flex;align-items:center;gap:26px;font-weight:700}
+.prow.set .st{color:var(--i)}
+
+/* ---- Trade */
+.side{position:absolute;top:300px;width:770px;height:600px;background:var(--glass);box-shadow:0 30px 60px rgba(0,0,0,.45);border-top:6px solid var(--metal)}
+.side .hd{height:180px;display:flex;align-items:center;gap:30px;padding:0 36px;background:linear-gradient(180deg,rgba(255,255,255,.2),transparent 45%,rgba(0,0,0,.2)),linear-gradient(105deg,transparent 64%,rgba(0,0,0,.16) 64% 78%,transparent 78%),var(--c);color:var(--i)}
+.side .bd{position:absolute;left:40px;right:40px;top:226px;bottom:40px;display:flex;flex-direction:column;justify-content:center;gap:26px}
+.side .bd .big{white-space:normal;line-height:.9;text-wrap:balance;overflow-wrap:anywhere}
+.swapmark{position:absolute;left:845px;top:575px;width:230px;height:230px;border-radius:50%;background:var(--glass);border:8px solid var(--metal);display:flex;align-items:center;justify-content:center;box-shadow:0 30px 60px rgba(0,0,0,.5)}
+.swapmark svg{width:150px;height:150px}
+.spin{animation:spin .9s cubic-bezier(.2,1.2,.4,1) both}@keyframes spin{from{transform:rotate(-200deg) scale(.3);opacity:0}}
+.stamp{position:absolute;display:flex;flex-direction:column;align-items:flex-start;gap:6px;transform:rotate(-5deg);animation:stamp2 .5s cubic-bezier(.2,1.3,.4,1) both}
+@keyframes stamp2{from{transform:rotate(-5deg) scale(2.2);opacity:0}}
+.stamp .s{background:linear-gradient(180deg,#FF5A3C,#B5200F);color:#fff;font-family:Big;font-weight:900;font-size:96px;line-height:1;padding:6px 36px 10px 28px;text-transform:uppercase;box-shadow:0 18px 30px rgba(0,0,0,.4),inset 0 0 0 5px rgba(255,255,255,.35);clip-path:polygon(0 0,100% 0,calc(100% - 16px) 100%,0 100%)}
+.stamp .w{background:var(--ink);color:#fff;font-size:36px;font-weight:700;padding:8px 22px}
+.cell.via:after{content:"";position:absolute;right:0;bottom:0;border-style:solid;border-width:0 0 22px 22px;border-color:transparent transparent var(--metal) transparent}
+.pos{display:flex;align-items:center;justify-content:flex-end;height:100%;padding-right:16px;background:var(--plate);color:var(--ink);font-family:Big;font-weight:900;text-transform:uppercase;line-height:.9;text-align:right;clip-path:polygon(0 0,100% 0,calc(100% - 12px) 100%,0 100%)}
+.li.s{height:48px;font-size:40px}.li .n.w{width:auto;min-width:130px;font-size:32px;text-transform:uppercase}
+
+/* ---- The room's topic vote */
+.opt{position:absolute;inset:0;background:var(--glass);box-shadow:0 30px 60px rgba(0,0,0,.45);border-top:6px solid var(--metal);transition:transform .8s cubic-bezier(.16,1,.3,1),opacity .6s,box-shadow .6s}
+.opt .t{position:absolute;left:34px;right:34px;top:56px;height:250px;display:flex;align-items:flex-end}
+.opt .t .big{white-space:normal;line-height:.9;text-wrap:balance}
+.opt .c{position:absolute;left:34px;right:34px;bottom:30px;display:flex;align-items:flex-end;justify-content:space-between}
+.opt .bar{position:absolute;left:0;bottom:0;height:12px;background:var(--plate);transform-origin:0 50%;transition:width .6s cubic-bezier(.16,1,.3,1)}
+.opt.win{transform:scale(1.07);box-shadow:0 0 0 8px var(--metal),0 40px 90px rgba(0,0,0,.6);z-index:2}
+.opt.lose{opacity:.25;transform:scale(.94)}
+
 /* ---- Lobby */
 .banner{position:relative;flex:1 1 0;max-width:204px;height:700px;transform-origin:50% 0;animation:swing var(--t,7s) ease-in-out infinite alternate}
 @keyframes swing{from{transform:rotate(-.5deg)}to{transform:rotate(.5deg)}}
@@ -340,6 +376,7 @@ const line = { n: 0, last: 0, e: null,
     if (ranked.length > 1 && p !== 'reveal') out.push(['Draft grades', ranked.map(x => h('div', {}, tag(x.id), h('span.gr', { style: 'font-size:56px' }, minus(x.grade))))]);
     const tops = picks.filter(k => k.grade && rank(k.grade) >= 10 && gradeOf(k, ix(k))).sort((a, b) => rank(b.grade) - rank(a.grade));
     if (tops.length > 1) out.push(['Top picks', tops.map(pick)]);
+    if (S.swaps && S.swaps.length && p !== 'trade') out.push(['Trades', S.swaps.slice(-2).reverse().map(d => h('div', {}, tag(d.from), h('span.mist', {}, 'gets'), h('span', {}, d.got), tag(d.to), h('span.mist', {}, 'gets'), h('span', {}, d.gave)))]);
     if (S.next.length && p !== 'vote') out.push(['Up next', S.next.map(n => h('div', {}, h('span.mist', {}, n.i + 1), tag(n.p), h('span', {}, P(n.p).name)))]);
     out.push(['Draft Night', [h('div', {}, S.topic), h('div', {}, h('span.mist', {}, `${S.players.length} teams, ${S.rounds} ${S.rounds > 1 ? 'rounds' : 'round'}, ${S.total} picks`))]]);
     return out;
@@ -407,6 +444,52 @@ const SCENES = {
     } };
   },
 
+  /// The room picks a topic. Three cards, the votes coming in, then the winner.
+  poll() {
+    const P_ = S.poll, box = h('div.digits.small'), set = digits(box), voters = h('div.row', { style: 'gap:12px' }), said = h('div', { style: 'margin-top:14px;font-weight:700' });
+    const clockMod = h('div.mod.right', { style: 'left:1446px;width:378px;top:40px;height:240px;transition:opacity .5s' }, tab('Vote closes', '', '.slim'), box), sub = h('div.mist', { style: 'margin-top:14px' }, 'Vote on your phone.');
+    const cards = P_.options.map((o, i) => { const n = h('div.big.gold', { style: 'font-size:150px;line-height:.8;padding:4px 6px 0' }, '0'), bar = h('div.bar', { style: 'width:0' }), name = h('div.big.case', {}, o);
+      const c = h('div.opt', {}, h('div.t', {}, name), h('div.c', {}, h('div.mist', { style: 'font-weight:700' }, 'votes'), n), bar); return { c, n, bar, name, w: h('div.up', { style: `position:absolute;left:${96 + i * 595}px;top:320px;width:546px;height:560px;animation-delay:${.2 + i * .12}s` }, c) }; });
+    const e = h('div.scene', {}, h('div.abs.left', { style: 'left:96px;top:58px' }, h('div.big.case.lift', { style: 'font-size:130px;line-height:.9' }, 'Pick tonight\u2019s topic'), sub),
+      clockMod, cards.map(x => x.w), h('div.abs', { style: 'left:96px;top:920px' }, voters, said));
+    let shown = -1;
+    return { e, after() { for (const x of cards) fit(x.name, 478, 250, 120, 40); },
+      update() {
+        const P2 = S.poll; if (!P2) return; const most = Math.max(1, ...P2.counts);
+        cards.forEach((x, i) => { x.n.textContent = P2.counts[i]; x.bar.style.width = (P2.counts[i] / most * 100) + '%'; x.c.classList.toggle('win', P2.winner === i); x.c.classList.toggle('lose', P2.winner != null && P2.winner !== i); });
+        voters.replaceChildren(...S.players.map(p => h('div', { style: P2.voted.includes(p.id) ? '' : 'opacity:.22;filter:grayscale(1)' }, crest(p, 64))));
+        said.textContent = P2.winner != null ? '' : `${P2.voted.length} of ${S.players.length} votes are in`;
+        clockMod.style.opacity = P2.winner != null ? 0 : 1; sub.textContent = P2.winner != null ? 'The room has spoken.' : 'Vote on your phone.';
+        if (P2.winner != null && shown !== P2.winner) { shown = P2.winner; const r = cards[P2.winner].c.getBoundingClientRect(), k = 1920 / innerWidth; confetti(96 + P2.winner * 595 + 273, 330, 120, GOLD, 9); }
+      },
+      frame() { const P2 = S.poll; if (!P2 || P2.winner != null || P2.left == null) return set(P2 && P2.winner != null ? '' : ''); set(':' + String(Math.max(0, Math.ceil((P2.left - (performance.now() - at)) / 1000))).padStart(2, '0')); } };
+  },
+
+  /// Big-board time: everyone in their draft spot, lighting up as they get set.
+  prep() {
+    const n = S.order.length, gap = 10, hh = Math.min(n < 4 ? 150 : 104, 600 / n - gap), box = h('div.digits.small'), set = digits(box), wait = S.prep < 0, rows = {};
+    const e = h('div.scene', {}, h('div.abs.wide', { style: 'left:96px;top:64px' }, tab('Big board time', 'font-size:54px;height:70px')), h('div.abs.left', { style: 'left:96px;top:150px' }, h('div.big.case.lift', { style: 'font-size:124px;line-height:.9' }, 'Set your big boards'), h('div.mist.cut', { style: 'margin-top:12px;max-width:1200px' }, S.topic)),
+      h('div.mod.right', { style: 'left:1446px;width:378px;top:40px;height:240px' }, tab(wait ? 'Draft starts' : 'Picks start in', '', '.slim'), wait ? h('div', { style: 'position:absolute;left:30px;right:20px;top:84px' }, h('div.big.case', { style: 'font-size:64px;line-height:1' }, 'When the'), h('div.big.case.gold', { style: 'font-size:64px;line-height:1.1' }, 'commish says')) : box),
+      h('div.abs', { style: `left:96px;right:96px;top:330px;display:flex;flex-direction:column;gap:${gap}px` }, S.order.map((id, i) => { const p = P(id), st = h('div.st'), x = h('div.prow', { style: paint(p) + `height:${hh}px;animation-delay:${.15 + i * .07}s` }, h('div.fill'), h('div.n.big', { style: `font-size:${hh * .7}px` }, i + 1), crest(p, hh * .86), h('div.big.nm', { style: `font-size:${hh * .78}px` }, p.name), st); rows[id] = { x, st }; return x; })));
+    return { e,
+      update() {
+        for (const p of S.players) { const r = rows[p.id]; if (!r) continue; r.x.classList.toggle('set', !!p.ready); const sig = [p.ready, p.board].join();
+          if (r.st.sig !== sig) { r.st.sig = sig; r.st.replaceChildren(h('span' + (p.ready ? '' : '.mist'), { style: `font-size:${Math.min(42, hh * .42)}px` }, p.board ? `${p.board} on the board` : 'Board empty'), p.ready ? tab('Ready', `height:${Math.min(56, hh * .6)}px;font-size:${Math.min(42, hh * .45)}px`) : h('span.mist', { style: `font-size:${Math.min(42, hh * .42)}px` }, 'Setting')); } }
+      },
+      frame() { if (wait) return; const l = left(); set(l == null ? '' : `${Math.floor(Math.max(0, Math.ceil(l / 1000)) / 60)}:${String(Math.max(0, Math.ceil(l / 1000)) % 60).padStart(2, '0')}`); } };
+  },
+
+  /// Breaking news: two teams swap picks.
+  trade() {
+    const d = S.deal, a = P(d.from), b = P(d.to);
+    const side = (p, gets, x, cls, delay) => { const t = h('div.big', {}, gets), nm = h('div.big', {}, p.name); const e_ = h('div.side.' + cls, { style: paint(p) + `left:${x}px;animation-delay:${delay}s` }, h('div.hd', {}, crest(p, 150), nm), h('div.bd', {}, h('div', {}, tab('Gets', '', '.slim')), t)); e_.fitText = () => { fit(nm, 530, 150, 120, 40); fit(t, 640, 300, 150, 40); }; return e_; };
+    const L = side(a, d.got, 96, 'left', .55), R = side(b, d.gave, 1054, 'right', .75);
+    const arrows = svg('<defs><linearGradient id="sw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF6DF"/><stop offset=".5" stop-color="#D9BA7C"/><stop offset="1" stop-color="#A97F3D"/></linearGradient></defs><g fill="none" stroke="url(#sw)" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"><path d="M36 74H160M128 40l34 34-34 34"/><path d="M164 128H40M72 94l-34 34 34 34"/></g>');
+    const e = h('div.scene', {}, h('div.flash'), h('div.abs.row', { style: 'left:96px;top:70px;gap:40px' }, h('div.wide', {}, tab('Breaking news', 'font-size:60px;height:80px', '.red')), h('div.big.it.gold.lift', { style: 'font-size:210px;line-height:1;padding:0 .08em .04em 0;animation:slam .55s cubic-bezier(.2,1.25,.4,1) .25s both' }, 'Trade')),
+      h('div.abs.right', { style: 'right:96px;top:96px' }, lock(76)), L, R, h('div.swapmark.spin', { style: 'animation-delay:1s' }, arrows));
+    return { e, after() { L.fitText(); R.fitText(); setTimeout(() => confetti(960, 600, 90, GOLD, 7), 1100); } };
+  },
+
   // The hits land with the music in open.m4a: .72, 1.16 and 2.12 seconds in.
   open() {
     const topic = h('div.big.case.lift', { style: 'line-height:1.05' }, S.topic);
@@ -433,7 +516,13 @@ const SCENES = {
     const leds = h('div.leds', {}, Array.from({ length: S.clock ? Math.min(S.clock, 60) : 0 }, () => h('i'))), module_ = h('div.mod.clockbox.right', { style: 'animation-delay:.12s' }, tab(S.clock ? 'Time left' : 'Pick', '', '.slim'), box, leds);
     const li = (n, t, g, i) => h('div.li.up', { style: `animation-delay:${.45 + i * .07}s` }, h('span.n', {}, n), h('span.cut', { style: 'flex:1' }, t), g && h('span.gr', { style: 'font-size:54px' }, minus(g)));
     const mod = (x, w, d, title, rows) => h('div.mod.up', { style: `left:${x}px;width:${w}px;top:676px;height:268px;animation-delay:${d}s` }, tab(title, '', '.slim'), h('div', { style: 'position:absolute;left:28px;right:26px;top:58px' }, rows));
-    const own = mine.slice(-3).map((k, i) => li(round(k.i), k.text, k.grade, i)); if (own.length < 3) own.push(h('div.li.mist.up', { style: `animation-delay:${.45 + own.length * .07}s` }, h('span.n', {}, round(cur)), own.length ? 'Picking now' : 'First pick, coming up'));
+    let own = mine.slice(-3).map((k, i) => li(round(k.i), k.text, k.grade, i)); if (own.length < 3) own.push(h('div.li.mist.up', { style: `animation-delay:${.45 + own.length * .07}s` }, h('span.n', {}, round(cur)), own.length ? 'Picking now' : 'First pick, coming up'));
+    if (S.slots.length) {
+      // Positions: what's filled, and what's still open.
+      const sl = S.slots.map((n, j) => ({ n, k: mine.find(k => k.slot === j) })), row = (x, i) => h('div.li.s.up' + (x.k ? '' : '.mist'), { style: `animation-delay:${.45 + i * .07}s` }, h('span.n.w', {}, x.n), h('span.cut', { style: 'flex:1' }, x.k ? x.k.text : 'Open'), x.k && x.k.grade && h('span.gr', { style: 'font-size:48px' }, minus(x.k.grade)));
+      const open = sl.filter(x => !x.k);
+      own = sl.length <= 4 ? sl.map(row) : [...sl.filter(x => x.k).slice(-2).map(row), h('div.li.s.up', { style: 'animation-delay:.6s' }, h('span.n.w', {}, 'Open'), h('span.cut.mist', { style: 'flex:1' }, open.map(x => x.n).join(', ') || 'None'))];
+    }
     const last = S.picks.map((k, i) => ({ ...k, i })).filter(k => k.text).slice(-3).reverse(), best = (S.best || []).slice(0, 3);
     const mid = best.length ? mod(716, 540, .28, 'Best available', best.map((t, i) => li(i + 1, t, null, i))) : mod(716, 540, .28, 'Latest picks', last.length ? last.map((k, i) => h('div.li.up', { style: `animation-delay:${.45 + i * .07}s` }, tag(k.p, 'height:46px;font-size:38px;min-width:84px;'), h('span.cut', { style: 'flex:1' }, k.text), k.grade && h('span.gr', { style: 'font-size:54px' }, minus(k.grade)))) : h('div.li.mist', {}, 'The board is empty'));
     const line1 = p.grade ? `Draft grade ${minus(p.grade)}` : S.topic;
@@ -462,9 +551,15 @@ const SCENES = {
     const card = h('div.persp', { style: `left:96px;top:160px;width:${w}px;height:560px` }, h('div.card', { style: paint(p) },
       h('div.face.b', {}, logo()), h('div.face.f.glint', { style: '--first:1.3s;--every:9s' }, h('div.h', {}, who, h('div', { style: 'margin-left:auto;font-size:50px;font-weight:700;white-space:nowrap' }, `Round ${round(i)}, pick ${i + 1}`)), h('div.p', {}, text), h('div.k', {}, h('span.cut', {}, how), h('span.cut', {}, S.topic))), h('div', { style: 'position:absolute;left:20px;top:-26px' }, crest(p, 190))));
     card.firstChild.lastChild.style.cssText += '-webkit-backface-visibility:hidden;backface-visibility:hidden;transform:translateZ(2px)';
-    const all = Array.from({ length: S.rounds }, (_, r) => S.picks.findIndex((x, j) => x.p === p.id && round(j) === r + 1)), from = Math.max(0, Math.min(round(i) - 3, S.rounds - 5)), wide = grades ? 1180 : 1180;
-    const cells = all.slice(from, from + 5).map((j, c) => { const x = S.picks[j], now = j === i, g = h('span.gr', { style: 'font-size:46px;line-height:.8' + (now ? ';color:inherit' : '') }, x && !now ? minus(x.grade) : ''); if (now) cells_.g = g; return h('div.pc' + (now ? '.new' : ''), { style: paint(p) }, h('div.row', { style: 'justify-content:space-between;font-size:32px;font-weight:700;height:34px' }, h('span', { style: now ? '' : 'color:var(--metal)' }, `Round ${from + c + 1}`), g), h('div.two', {}, x ? x.text || 'No pick' : '')); });
+    // A position tab above the pick, and room under it for the Sniped stamp, so neither covers the name.
+    const pTop = k.slot != null ? 238 : 156, pBot = k.snipes ? 158 : 66, face = card.querySelector('.face.f'), pbox = face.querySelector('.p');
+    pbox.style.top = pTop + 'px'; pbox.style.bottom = pBot + 'px';
+    if (k.slot != null) face.append(h('div', { style: 'position:absolute;left:48px;top:178px' }, tab(S.slots[k.slot], '', '.slim')));
+    const sl = S.slots.length, all = Array.from({ length: S.rounds }, (_, r) => S.picks.findIndex((x, j) => x.p === p.id && (sl ? x.slot === r : round(j) === r + 1))), from = sl ? 0 : Math.max(0, Math.min(round(i) - 3, S.rounds - 5)), wide = grades ? 1180 : 1180;
+    const cells = all.slice(from, from + 5).map((j, c) => { const x = S.picks[j], now = j === i, g = h('span.gr', { style: 'font-size:46px;line-height:.8' + (now ? ';color:inherit' : '') }, x && !now ? minus(x.grade) : ''); if (now) cells_.g = g; return h('div.pc' + (now ? '.new' : ''), { style: paint(p) }, h('div.row', { style: 'justify-content:space-between;font-size:32px;font-weight:700;height:34px' }, h('span.cut', { style: now ? '' : 'color:var(--metal)' }, sl ? S.slots[from + c] : `Round ${from + c + 1}`), g), h('div.two', {}, x ? x.text || 'No pick' : sl ? 'Open' : '')); });
     const e = h('div.scene', {}, card, h('div.mod.up', { style: `left:96px;width:${wide}px;top:764px;height:192px;animation-delay:.55s` }, tab(`${p.name}\u2019s draft`, '', '.slim'), h('div', { style: 'position:absolute;left:20px;right:20px;top:56px;display:flex;gap:10px' }, cells)), onDeck(S.next[0], .65, 'left:1296px;width:528px;top:764px;height:192px;'));
+    // Sniped: it was the top of someone else's big board. Names stay private.
+    if (k.snipes) e.append(h('div.stamp', { style: `left:${96 + w - 600}px;top:568px;animation-delay:1.35s` }, h('div.s', {}, 'Sniped'), h('div.w', {}, `Top of ${k.snipes} big ${k.snipes > 1 ? 'boards' : 'board'}`)));
     let room, side, say, done = false;
     if (grades) {
       room = h('div.marks'); side = h('div', { style: 'position:relative;height:300px;display:flex;align-items:center;justify-content:center' }); say = tab('Room grading', '', '.slim');
@@ -477,7 +572,7 @@ const SCENES = {
       if (!done) side.replaceChildren(h('div', { style: 'text-align:center' }, h('div.big.gold', { style: 'font-size:210px;padding:8px 10px 10px' }, `${had.size}/${voters.length}`), h('div.mist', { style: 'margin-top:10px' }, 'grades are in')));
     }
     paintMarks();
-    return { e, after() { fit(who, w - 640, 120, 112, 40); fit(text, w - 92, 330, 300, 40); for (const x of e.querySelectorAll('.deck')) fit(x, 310, 90, 84, 34); for (const x of e.querySelectorAll('.mod>.tab')) if (x.offsetWidth > 700) fit(x, 700, 50, 38, 20); },
+    return { e, after() { fit(who, w - 640, 120, 112, 40); fit(text, w - 92, Math.min(330, 560 - pTop - pBot - 12), 300, 40); for (const x of e.querySelectorAll('.deck')) fit(x, 310, 90, 84, 34); for (const x of e.querySelectorAll('.mod>.tab')) if (x.offsetWidth > 700) fit(x, 700, 50, 38, 20); },
       update() { if (S.picks[i]) paintMarks(); },
       frame() {
         if (!room || done || left() == null || left() > S.gradeAt) return; done = true; const g = S.picks[i] && S.picks[i].grade;
@@ -487,22 +582,25 @@ const SCENES = {
   },
 
   board(mode) {
-    const n = S.order.length, rows = S.rounds, y = 214, space = 960 - y, foot = S.grades ? Math.min(74, space / (rows + 2.2)) : 0, hd = Math.min(104, space / (rows + 2)), hh = (space - hd - foot - 5 * (rows + 2)) / rows, just = mode === 'round' ? S.cur / n - 1 : -1;
+    const n = S.order.length, rows = S.rounds, y = 214, space = 960 - y, sl = S.slots.length, lw = sl ? 190 : 0, cw = (1736 - lw) / n, foot = S.grades ? Math.min(74, space / (rows + 2.2)) : 0, hd = Math.min(104, space / (rows + 2)), hh = (space - hd - foot - 5 * (rows + 2)) / rows, just = mode === 'round' ? S.cur / n - 1 : -1;
     const right = h('div', { style: 'text-align:right' }), title = h('h1.big.case.lift', { style: 'line-height:.9;font-size:122px' }, mode === 'vote' ? 'Who had the best draft?' : mode === 'champ' ? 'Draft complete' : `After round ${S.cur / n}`);
     const fresh = S.picks.slice(just * n, just * n + n), top = mode === 'round' && S.grades ? fresh.filter(k => k.grade).sort((a, b) => rank(b.grade) - rank(a.grade))[0] : null, tb = h('tbody');
-    const t = h('table', { style: `top:${y}px` }, h('thead', {}, h('tr', {}, S.order.map((id, c) => h('th', { style: paint(P(id)) }, h('div.row', { style: `height:${hd}px;padding:0 12px;gap:${n > 6 ? 8 : 14}px` }, n < 7 && crest(P(id), Math.min(hd * .92, 1736 / n * .3)), h('div.big', { style: 'line-height:1' }, P(id).name)))))), tb), gs = Math.min(hh * .6, 1736 / n * .22, 62);
+    const t = h('table', { style: `top:${y}px` }, h('thead', {}, h('tr', {}, sl ? h('th', { style: `width:${lw - 6}px;background:none` }) : null, S.order.map((id, c) => h('th', { style: paint(P(id)) }, h('div.row', { style: `height:${hd}px;padding:0 12px;gap:${n > 6 ? 8 : 14}px` }, n < 7 && crest(P(id), Math.min(hd * .92, cw * .3)), h('div.big', { style: 'line-height:1' }, P(id).name)))))), tb), gs = Math.min(hh * .6, cw * .22, 62);
     for (let r = 0; r < rows; r++) {
       const tr = h('tr'); tb.append(tr);
+      // With positions, a row is a position. Without, it's a round, and the snake decides the column.
+      if (sl) tr.append(h('td', {}, h('div.pos', { style: `height:${hh}px;font-size:${Math.min(hh * .42, 44)}px` }, S.slots[r])));
       S.order.forEach((id, c) => {
-        const i = r * n + (r % 2 ? n - 1 - c : c), k = S.picks[i], now = r === just, d = k ? (now ? .75 + c * .09 : .15 + (r + c) * .035) : 0;
-        tr.append(h('td', {}, h('div.cell' + (k ? '.tile' : '.blank') + (now ? '.fresh' : '') + (k && k === top ? '.best' : ''), { style: `height:${hh}px;padding:${hh * .12}px 14px 0 16px;animation-delay:${d}s` }, h('div.x', { style: k && !k.text ? 'color:#8FA9B2' : '' }, k ? k.text || 'No pick' : ''), k && k.grade && h('div.gr', { style: `font-size:${gs}px;line-height:.86` }, minus(k.grade)))));
+        const i = sl ? S.picks.findIndex(x => x.p === id && x.slot === r) : r * n + (r % 2 ? n - 1 - c : c), k = i >= 0 ? S.picks[i] : null, now = sl ? i >= just * n && i < just * n + n && just >= 0 : r === just, d = k ? (now ? .75 + c * .09 : .15 + (r + c) * .035) : 0;
+        tr.append(h('td', {}, h('div.cell' + (k ? '.tile' : '.blank') + (now ? '.fresh' : '') + (k && k === top ? '.best' : '') + (k && k.via ? '.via' : ''), { style: `height:${hh}px;padding:${hh * .12}px 14px 0 16px;animation-delay:${d}s` }, h('div.x', { style: k && !k.text ? 'color:#8FA9B2' : '' }, k ? k.text || 'No pick' : ''), k && k.grade && h('div.gr', { style: `font-size:${gs}px;line-height:.86` }, minus(k.grade)))));
       });
     }
-    if (foot) t.append(h('tfoot', {}, h('tr', {}, S.order.map(id => h('td', {}, h('div.cell.foot', { style: `height:${foot}px;padding:0 14px 0 16px` }, h('span.mist', { style: `font-size:${Math.min(36, 1736 / n * .13)}px` }, n > 6 ? 'Grade' : 'Draft grade'), h('span.gr', { style: `color:#fff;font-size:${foot * .86}px` }, minus(P(id).grade) || '\u2013')))))));
+    if (foot) t.append(h('tfoot', {}, h('tr', {}, sl ? h('td') : null, S.order.map(id => h('td', {}, h('div.cell.foot', { style: `height:${foot}px;padding:0 14px 0 16px` }, h('span.mist', { style: `font-size:${Math.min(36, cw * .13)}px` }, n > 6 ? 'Grade' : 'Draft grade'), h('span.gr', { style: `color:#fff;font-size:${foot * .86}px` }, minus(P(id).grade) || '\u2013')))))));
     const e = h('div.scene', {}, h('div.abs.row', { style: 'left:96px;right:96px;top:44px;height:150px;justify-content:space-between' }, h('div.left', {}, title, h('div.mist.cut', { style: 'margin-top:8px;max-width:1000px' }, S.topic)), right), t);
     return { e,
       after() {
-        for (const x of t.querySelectorAll('th .big')) fit(x, 1736 / n - (n < 7 ? 46 + Math.min(hd * .92, 1736 / n * .3) : 30), hd * .9, hd * .7, 18);
+        for (const x of t.querySelectorAll('th .big')) fit(x, cw - (n < 7 ? 46 + Math.min(hd * .92, cw * .3) : 30), hd * .9, hd * .7, 18);
+        for (const x of t.querySelectorAll('.pos')) { x.style.whiteSpace = 'normal'; while (x.scrollWidth > x.clientWidth + 1 || x.scrollHeight > x.clientHeight + 1) { const z = parseFloat(x.style.fontSize) - 2; if (z < 16) break; x.style.fontSize = z + 'px'; } }
         const most = Math.min(n < 5 ? 62 : 46, hh * .42); let s = most; const cells = [...t.querySelectorAll('.x')], bad = () => cells.some(x => x.scrollWidth > x.clientWidth + 1 || x.offsetHeight > hh * .86);
         do { for (const x of cells) x.style.fontSize = s + 'px'; s -= 1; } while (s > 17 && bad());
         // On a packed board the longest pick sets the size, so let short ones grow a little. A pick with a long
@@ -561,7 +659,9 @@ const SCENES = {
 /// Which screen belongs to this moment. Some phases have more than one.
 function pick() {
   const g = gone(), p = S.phase;
-  if (p === 'lobby') return ['lobby', SCENES.lobby, null, 1];
+  if (p === 'lobby') return S.poll ? ['poll' + S.poll.id, SCENES.poll, null, 1] : ['lobby', SCENES.lobby, null, 1];
+  if (p === 'prep') return ['prep', SCENES.prep, null, 1];
+  if (p === 'trade' && S.deal) return ['trade' + S.deal.give + '-' + S.deal.get, SCENES.trade, null, 1];
   if (p === 'order') return g < S.openFor - 480 ? ['open', SCENES.open, null, 0] : ['order', SCENES.order, null, 1];
   if (p === 'clock') return ['clock' + S.cur, SCENES.clock, P(S.up), sceneKey === 'order' || sceneKey.startsWith('round')];
   if (p === 'reveal') {
