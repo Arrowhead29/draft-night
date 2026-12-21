@@ -61,7 +61,7 @@ while True:
     if s["phase"] == "vote": break
     if s["phase"] != "clock": time.sleep(.2); continue
     i, up = s["cur"], who[s["up"]]; time.sleep(1.2)
-    if i == 4 and "trade" not in seen:
+    if i >= 4 and "trade" not in seen:
         # Jess offers this phone a trade, and Marcus and Dana make one the TV breaks in with.
         seen.add("trade"); k = s["picks"]; first = lambda name: next(j for j, x in enumerate(k) if who[x["p"]] == name)
         print("offer", do("Jess", t="offer", give=first("Jess"), get=first(me["name"])), "trade", do("Marcus", t="offer", give=first("Marcus"), get=first("Dana")), flush=True)
@@ -77,7 +77,7 @@ while True:
     if up != me["name"] and "grade" not in seen: shot("grade"); seen.add("grade")
     for f in friends:
         if f != up: do(f, t="grade", i=i, g=3)
-    if i == 4: until(lambda: state()["phase"] == "trade" or state()["cur"] > 5, "the trade", 30); time.sleep(2); shot("trade-news")
+    if i >= 4 and "news" not in seen: seen.add("news"); until(lambda: state()["phase"] == "trade" or state()["cur"] > i + 1, "the trade", 30); time.sleep(2); shot("trade-news")
     until(lambda: state()["phase"] not in ("reveal", "trade"), "the next pick", 20); assert len(seen) < 99 and time.time() - began < 600
 time.sleep(1.5); shot("vote")
 for f in friends: do(f, t="vote", id=me["id"] if f != "Jess" else next(k for k, v in who.items() if v == "Dana"))
